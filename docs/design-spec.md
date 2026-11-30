@@ -64,5 +64,5 @@ Membangun **Smart Bench Power Supply Mini** bertenaga charger USB-C PD standar (
 - [x] **Phase 1**: Inisialisasi repo, folder, project KiCad, dan spesifikasi desain (`docs/design-spec.md`).
 - [x] **Phase 2**: Pemilihan komponen final, kalkulasi elektrikal/termal, logika proteksi, & revisi **Rev-B Pra-PCB** ([docs/README.md](README.md)).
 - [x] **Phase 3**: Pembuatan Schematic lengkap & verifikasi ERC 0 error (`hardware/usbc_pd_smart_psu.kicad_sch`).
-- [ ] **Phase 4**: Layout PCB (`85 × 54 mm`), routing daya 3 A & Kelvin sense, verifikasi DRC 0 error.
+- [x] **Phase 4**: Layout PCB (`85 × 54 mm`), routing daya 3 A & Kelvin sense, verifikasi DRC 0 error (`hardware/usbc_pd_smart_psu.kicad_pcb`).
 - [ ] **Phase 5**: Ekspor Gerber, BOM, CPL, dan review harga sebelum cetak.
