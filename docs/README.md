@@ -5,15 +5,15 @@ Folder ini berisi dokumentasi desain lengkap **Rev-B** (hasil revisi dari review
 ## Urutan Review yang Disarankan
 
 1. [**01 — Tujuan, Arsitektur Sistem & Safety (Rev-B)**](01-tujuan-dan-arsitektur.md)
-   - Klarifikasi produk (*Programmable USB-C PD Supply + OCP Cutoff*), diagram blok Rev-B (`SMBJ22A` + `SCT2632` + `Back-to-Back DMP6023LE`), prinsip *defense-in-depth*, dan tabel **FMEA**.
-2. [**02 — Pemilihan Komponen, Trade-off & BOM (Rev-B)**](02-komponen-dan-bom.md)
-   - Alasan pemilihan komponen Rev-B (`SMBJ22A`, `SCT2632STER`, `2× DMP6023LE-13`, `INA226`, `ESP32-C3-MINI-1`), konsistensi designator (`Q1/Q2` MOSFET, `Q3` `MMBT3904`), dan tabel BOM.
+   - Klarifikasi produk (*Programmable USB-C PD Supply + OCP Cutoff*, mode **PD-Only**), diagram blok Rev-B (`SMBJ22A` + `SCT2632` + `Back-to-Back DMP6023LE`), dan tabel **FMEA** dengan status verifikasi jujur.
+2. [**02 — Pemilihan Komponen, Trade-off & Draft BOM (Rev-B)**](02-komponen-dan-bom.md)
+   - Alasan pemilihan komponen Rev-B (`CH224K` PD-Only `DP=DM` Pin 8 NC, `SMBJ22A`, `SCT2632STER` + `R_FREQ = 200 kΩ`, `2× DMP6023LE-13`), dan **Draft BOM** (6 part unik Extended).
 3. [**03 — Kalkulasi Elektrikal, Termal, ADC & PCB Math (Rev-B)**](03-perhitungan-matematika.md)
-   - Matriks koordinasi surge, perhitungan `SCT2632STER`, dropper `CH224K`, kalibrasi `20 mΩ` + `INA226`, derating panas `2× DMP6023LE-13`, dan waktu hardware fast-trip realistis (`~0.35–0.50 ms`).
+   - Matriks koordinasi surge (termasuk margin `+0.5 V` `INA226`), `SCT2632STER`, dropper `CH224K`, kalibrasi `20 mΩ` + `INA226`, gate charge `Q_g` & termal `DMP6023LE-13`, dan estimasi awal fast-trip.
 4. [**04 — Logika Hardware, Pin Mapping, Register INA226 & Firmware (Rev-B)**](04-logika-dan-firmware.md)
-   - *Truth table* `CH224K`, pemetaan GPIO bebas konflik *strapping* (`BTN_VOLT/OCP` di `GPIO20/21`), *state machine* + fail-safe I2C, register `INA226` (`0x4007`), dan UI OLED label `OCP`.
-5. [**review-usb-c-pd-mini-smart-power-supply.md**](review-usb-c-pd-mini-smart-power-supply.md)
-   - Catatan review engineering awal beserta keputusan desain (`1A + 2A + 3A`).
+   - *Truth table* `CH224K`, pemetaan GPIO (`BTN_VOLT/OCP` di `GPIO20/21`, Native USB `GPIO18/19`), urutan *clear-latch* aman (`LOAD_EN = LOW` dulu), tabel lengkap `Alert Limit` `INA226`, dan penanganan fault.
+5. [**review-terbaru-usb-c-pd-mini-smart-power-supply.md**](review-terbaru-usb-c-pd-mini-smart-power-supply.md) & [**review-usb-c-pd-mini-smart-power-supply.md**](review-usb-c-pd-mini-smart-power-supply.md)
+   - Catatan review engineering & daftar temuan P0/P1/P2 yang telah ditindaklanjuti.
 
 ---
 

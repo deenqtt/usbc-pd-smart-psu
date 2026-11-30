@@ -1,16 +1,19 @@
-# USB-C PD Mini Smart Power Supply + Current Monitor (Rev-A)
+# USB-C PD Mini Smart Power Supply + Current Monitor (Rev-B Pra-PCB)
 
-Bench power supply mini seukuran kartu nama (**~85 × 54 mm**) berbasis **USB-C Power Delivery (`CH224K`)** untuk kebutuhan *safe bring-up* dan testing board elektronik.
+Programmable USB-C Power Delivery power supply mini seukuran kartu nama (**~85 × 54 mm**) berbasis **`CH224K` (PD-Only)** untuk kebutuhan *safe bring-up* dan testing board elektronik.
 
-## Fitur Utama (Target Rev-A)
-- **Input**: USB-C Power Delivery (mendukung request tegangan **5 V / 9 V / 12 V / 15 V / 20 V**, hingga **3 A**).
-- **Monitoring Real-Time**: Sensor tegangan, arus, dan daya *high-side* (`INA219` / `INA226`) dengan tampilan **OLED I2C 0.96"**.
-- **Proteksi & e-Fuse**: Load switch P-MOSFET + kontrol *overcurrent cut-off* (auto-matikan output jika arus melebihi batas yang disetel, misalnya `100 mA – 3.0 A` untuk *safe bring-up*).
-- **Kontrol**: MCU (`RP2040` atau `ESP32-C3`) + tombol navigasi / *rotary encoder* + output terminal block / banana jack mini.
-- **Strategi Biaya**: **JLCPCB Basic-Part-First** sejak Phase 2 agar biaya assembly/komponen tetap super hemat.
+> **Klarifikasi Fungsi**: Alat ini adalah **programmable USB-C PD supply dengan profil tegangan tetap** (`5 / 9 / 12 / 15 / 20 V`) dan **overcurrent cutoff (`OCP LIMIT`)**, bukan *constant-current (CC) regulator* maupun *buck/boost* tegangan kontinu.
 
-## Struktur Folder
+## Fitur Utama (Target Rev-B)
+- **Input (PD-Only)**: USB-C Power Delivery (`5 V / 9 V / 12 V / 15 V / 20 V`, hingga **`3.0 A`** kontinu). Daya aktual bergantung pada kontrak charger PD dan rating kabel (misalnya charger 45 W mungkin hanya menyediakan `20 V / 2.25 A`).
+- **Proteksi Surge & Buck**: Input TVS **`SMBJ22A`** (`V_RWM = 22 V`, `V_C = 35.5 V`) + buck converter `3.3 V` **`SCT2632STER`** (`4.5–60 V`).
+- **Monitoring Real-Time**: Sensor tegangan, arus, dan daya *high-side* (**`INA226`**, `36 V` bus range, shunt `20 mΩ 2512`) dengan tampilan **OLED I2C 0.96" (`SSD1306`)**.
+- **e-Fuse (`OCP LIMIT`) & Back-Feed**: Pasangan **Back-to-Back P-MOSFET (`2× DMP6023LE-13`, `-60 V`, Common-Source)** + *hardware trip* via `INA226` `ALERT` → `BAT54` → `MMBT3904` (`100 mA – 3.0 A` *overcurrent cutoff*, memblokir arus balik saat Output **OFF**).
+- **Kontrol**: MCU **`ESP32-C3-MINI-1-N4`** + 3× tombol (`VOLT`, `OCP`, `ON/OFF`) + terminal output `5.08 mm`.
+- **Strategi Biaya**: **JLCPCB Basic-Part-First** (komponen SMD di Top `F.Cu`, konektor/header THT di-*hand-solder*).
+
+## Struktur Folder & Dokumentasi
+- `docs/` — Dokumentasi review desain lengkap (**mulai dari [docs/README.md](docs/README.md)**).
 - `hardware/` — File project KiCad 9 (`usbc_pd_smart_psu.kicad_pro`, schematic, PCB).
-- `docs/` — Spesifikasi desain, pemilihan komponen & LCSC Basic Parts, laporan ERC/DRC.
-- `firmware/` — Kode firmware MCU (tampilan OLED, kontrol `CH224K`, pembacaan `INA219/226`, proteksi e-fuse).
+- `firmware/` — Kode firmware MCU (`ESP32-C3`).
 - `manufacturing/` — Output Gerber, Drill, BOM, dan CPL siap cetak.
