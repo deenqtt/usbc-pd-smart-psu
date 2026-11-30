@@ -411,7 +411,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C9"
-			(at 0 -2.2 0)
+			(at 0 1.8 0)
 			(layer "F.SilkS")
 			(uuid "d5662726-b789-4380-b408-43467e945332")
 			(effects
@@ -1292,7 +1292,7 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R18"
-			(at -1.2 1.7 0)
+			(at 4.2 0 0)
 			(layer "F.SilkS")
 			(uuid "355fb493-4b31-496e-b7b5-cd3d26f46fcb")
 			(effects
@@ -1906,7 +1906,7 @@
 		(descr "Diode SMA (DO-214AC)")
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D2"
-			(at 3.8 0 90)
+			(at 5 0 90)
 			(layer "F.SilkS")
 			(uuid "027ccc1b-25e8-4409-890e-0d123d9816f7")
 			(effects
@@ -5442,7 +5442,7 @@
 		(descr "Diode SMA (DO-214AC)")
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D5"
-			(at 0 -2.5 90)
+			(at 4.5 2.8 90)
 			(layer "F.SilkS")
 			(uuid "e48df569-1f11-4217-a402-2b04939c15d4")
 			(effects
@@ -5844,7 +5844,7 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R19"
-			(at -1.2 -1.9 0)
+			(at 4.2 0 0)
 			(layer "F.SilkS")
 			(uuid "2cfd9add-21e7-4098-9acd-8e49ae1e638c")
 			(effects
@@ -6956,7 +6956,7 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R22"
-			(at 1 -2.2 0)
+			(at 3 0 0)
 			(layer "F.SilkS")
 			(uuid "ff8334d4-2738-4702-acdb-3b423574154c")
 			(effects
@@ -8949,7 +8949,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C10"
-			(at 0 -2.2 0)
+			(at 0 1.8 0)
 			(layer "F.SilkS")
 			(uuid "bfb6d95a-7d26-4498-a35f-7e8990da0ef0")
 			(effects
@@ -9883,7 +9883,7 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R20"
-			(at 0 -2.2 0)
+			(at -2.5 -1.5 0)
 			(layer "F.SilkS")
 			(uuid "784f6dff-de19-44fb-a195-8db2b88957c5")
 			(effects
@@ -12388,7 +12388,7 @@
 		(uuid "ae4d4b8b-5f6d-4753-912f-0ed8ded328f7")
 	)
 	(gr_text "3V3"
-		(at 8.5 37 0)
+		(at 7.4 37 0)
 		(layer "F.SilkS")
 		(uuid "96ba3692-7aa5-42c9-a4e8-e7705c6cf0de")
 		(effects
@@ -12399,7 +12399,7 @@
 		)
 	)
 	(gr_text "D-"
-		(at 8.5 39.54 0)
+		(at 7.4 39.54 0)
 		(layer "F.SilkS")
 		(uuid "628f7660-cdd7-40c2-b7fa-92899f1572e7")
 		(effects
@@ -12410,7 +12410,7 @@
 		)
 	)
 	(gr_text "D+"
-		(at 8.5 42.08 0)
+		(at 7.4 42.08 0)
 		(layer "F.SilkS")
 		(uuid "7538bb82-a5b6-4aa1-ac8f-a955b15956d9")
 		(effects
@@ -12420,8 +12420,8 @@
 			)
 		)
 	)
-	(gr_text "GND"
-		(at 8.5 44.62 0)
+	(gr_text "G"
+		(at 7.4 44.62 0)
 		(layer "F.SilkS")
 		(uuid "68e35faf-2273-46af-a96e-4c6a40bde5a2")
 		(effects
@@ -12553,7 +12553,7 @@
 		)
 	)
 	(gr_text "+"
-		(at 58.6 9.5 0)
+		(at 71.5 9.5 0)
 		(layer "F.SilkS")
 		(uuid "2fe0a117-68b1-4d8d-90ec-d6a626255bde")
 		(effects
@@ -12565,7 +12565,7 @@
 		)
 	)
 	(gr_text "-"
-		(at 58.6 14.6 0)
+		(at 71.5 14.6 0)
 		(layer "F.SilkS")
 		(uuid "c5757b9a-fbbf-4186-907d-4309ffb64261")
 		(effects
