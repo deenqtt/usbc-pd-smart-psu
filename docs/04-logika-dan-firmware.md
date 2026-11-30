@@ -13,7 +13,7 @@
 
 ---
 
-## 2. Pin Mapping `ESP32-C3-MINI-1-N4` (`C2838502`)
+## 2. Pin Mapping `ESP32-C3-WROOM-02-N4` (`C2934560`)
 - Tombol `VOLT` dan `OCP` ditempatkan di **`GPIO20` dan `GPIO21`** (non-strapping). Karena `GPIO20/21` adalah pin default `UART0`, **serial console/flashing menggunakan Native USB Serial/JTAG (`GPIO18/19`)** sehingga `UART0` tidak dipakai bersamaan.
 - `GPIO2` dan `GPIO8` (strapping) diberi pull-up `10 kΩ` permanen ke `3V3_LOGIC`.
 - `GPIO9` (`BOOT` strapping) dipakai untuk `BTN_ONOFF`: menahan tombol ini saat reset/power-up masuk ke Download Mode (didokumentasikan dan diuji; basis `Q3` tetap aman `LOW`).

@@ -10,7 +10,7 @@ Seluruh perhitungan di bawah adalah **analisis awal (analitis)** pada kondisi te
 
 | Node / Komponen pada `VBUS_PD` | Batas Operasi | Batas Absolut Maks | Margin thd `V_C = 35.5 V` | Status |
 | :--- | :---: | :---: | :---: | :--- |
-| Buck **`SCT2632STER`** (`VIN`) | `60.0 V` | `> 60 V` | **`+24.5 V`** (op) | Memadai |
+| Buck **`TPS54260DGQ`** (`VIN`) | `60.0 V` | `60.0 V` | **`+24.5 V`** | Memadai |
 | P-MOSFET **`DMP6023LE-13`** (`V_DS`) | `60.0 V` | `60.0 V` | **`+24.5 V`** | Memadai |
 | Kapasitor Input Buck (`2× 10 µF`) | `50.0 V` | — | **`+14.5 V`** | Memadai |
 | Monitor **`INA226`** (`VBUS`, `IN+`, `IN-`) | **`36.0 V`** | `40.0 V` | **`+0.5 V` (op)** / `+4.5 V` (abs) | **Margin tipis — wajib review surge** |
@@ -19,13 +19,11 @@ Seluruh perhitungan di bawah adalah **analisis awal (analitis)** pada kondisi te
 
 ---
 
-## 2. Power Budget Rail `3V3_LOGIC` & Buck `SCT2632STER`
-- **Asumsi Beban `3V3_LOGIC`**: `ESP32-C3` (`~45 mA` rata-rata tanpa radio, puncak `~350 mA` saat Wi-Fi/BLE TX) + `OLED` (`~20 mA`) + `INA226`/pull-up (`~5 mA`) = **`~70 mA` rata-rata / `~380 mA` puncak** *(asumsi desain; perlu decoupling cukup dekat pin modul saat radio aktif)*.
-- **Parameter `SCT2632STER`**: $V_{\text{IN}} = 4.5–60\text{ V}$, $I_{\text{OUT}} = 3.0\text{ A}$, $V_{\text{FB}} = 0.8\text{ V}$, $f_{\text{SW}} = 500\text{ kHz}$ dengan **`R_FREQ = 200 kΩ (1%)`** *(verifikasi terhadap datasheet resmi SCT)*.
-- **Analisis Margin Input Minimum 5 V (P1)**:
-  - Batas bawah spesifikasi USB-C PD 5 V adalah `4.75 V` (margin nominal `0.25 V` di atas `V_IN(min) = 4.5 V` `SCT2632STER`).
-  - Pada beban `VOUT = 5 V / 3.0 A`, jika kabel + konektor memiliki resistansi total $R_{\text{kabel}} \approx 0.10–0.15\ \Omega$, drop tegangan mencapai **$0.30–0.45\text{ V}$** sehingga $V_{\text{IN}}$ di pin `SCT2632STER` bisa turun ke **`4.30–4.45 V`** (di bawah `4.5 V`).
-  - *Mitigasi*: Pada beban `3 A`, disarankan kabel USB-C pendek/berkualitas (`≤ 0.08 Ω`), dan uji *dropout / UVLO* buck pada kondisi `5 V / 3 A` menjadi pengujian wajib di prototipe.
+## 2. Power Budget Rail `3V3_LOGIC` & Buck `TPS54260DGQ`
+- **Asumsi Beban `3V3_LOGIC`**: `ESP32-C3-WROOM-02` (`~45 mA` rata-rata tanpa radio, puncak `~350 mA` saat Wi-Fi/BLE TX) + `OLED` (`~20 mA`) + `INA226`/pull-up (`~5 mA`) = **`~70 mA` rata-rata / `~380 mA` puncak** *(asumsi desain; perlu decoupling cukup dekat pin modul saat radio aktif)*.
+- **Parameter `TPS54260DGQ`**: $V_{\text{IN}} = \mathbf{3.5–60\text{ V}}$, $I_{\text{OUT}} = 2.5\text{ A}$, $V_{\text{REF}} = 0.8\text{ V}$, $f_{\text{SW}} = 500\text{ kHz}$ dengan **`R_T = 240 kΩ (1%)`**, catch diode **`SS36` (`60 V / 3 A`)**, `C_BOOT = 100 nF`, `C_SS = 4.7 nF` (~`3.5 ms` soft-start), `R_COMP = 15 kΩ` + `C_COMP = 3.3 nF` + `C_COMP2 = 100 pF`.
+- **Penyelesaian Margin Input Minimum 5 V (P1)**:
+  - Pada beban `5 V / 3.0 A` dengan drop kabel/konektor `0.30–0.45 V` (dari `4.75 V` menjadi `4.30–4.45 V` di pin `VIN`), **`TPS54260DGQ`** (`V_IN(min) = 3.5 V`) tetap memiliki margin **`+0.80–0.95 V`** di atas batas minimum (jauh lebih aman daripada `4.5 V`).
 - **Feedback Divider**: $R_1 = 68\text{ k}\Omega$ (atas), $R_2 = 22\text{ k}\Omega$ (bawah):
   $$V_{\text{OUT}} = 0.8\text{ V} \times \left(1 + \frac{68\text{ k}\Omega}{22\text{ k}\Omega}\right) = \mathbf{3.273\text{ V}}\ (-0.82\%)$$
 - **Duty Cycle & Ripple Induktor ($L = 10\ \mu\text{H}$)**:

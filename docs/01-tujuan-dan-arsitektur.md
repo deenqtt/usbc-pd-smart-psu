@@ -33,11 +33,11 @@ flowchart LR
     FLY --> VOUT["Output Terminal (5.08mm)"]
 
     TVS --> CH224K["CH224K PD-Only (DP=DM, Pin 8 NC)"]
-    TVS --> BUCK["Buck SCT2632STER (4.5-60V -> 3.3V)"]
+    TVS --> BUCK["Buck TPS54260DGQ (3.5-60V -> 3.3V)"]
     BUCK --> LOGIC["3V3_LOGIC Rail"]
 
     SHUNT -. "Kelvin IN+ / IN-" .-> INA["INA226 (I2C + ALERT)"]
-    LOGIC --> MCU["ESP32-C3-MINI-1-N4"]
+    LOGIC --> MCU["ESP32-C3-WROOM-02-N4"]
     LOGIC --> OLED["OLED 0.96 I2C"]
     LOGIC --> INA
 
@@ -60,7 +60,7 @@ flowchart LR
 
 1. **Safe 5 V Boot (`CH224K`)**: `CH224K_VDD` adalah rail internal *shunt-regulated* **`~3.3 V`** (maks `3.6 V`, aman untuk GPIO `ESP32-C3`). Pin `CFG1` di-*pull-up* (`10 kΩ`) ke `CH224K_VDD (~3.3 V)` agar saat MCU *reset* (`Hi-Z`), `CH224K` meminta **profil PD 5 V** (bukan default 20 V saat floating).
 2. **Safe Output OFF saat Boot**: Basis `Q3` (`MMBT3904`) diberi *pull-down* `10 kΩ` ke `GND` agar `Q1 & Q2` tetap **OFF** selama power-up, reset, atau brown-out.
-3. **Koordinasi Surge Input**: `SMBJ22A` (`V_RWM = 22.0 V`, `V_C(max) = 35.5 V` @ `16.9 A`). `SCT2632STER` (`60 V`), `DMP6023LE-13` (`60 V`), dan kapasitor input (`50 V`) memiliki margin besar, sedangkan **`INA226`** (`36 V` op / `40 V` abs max) hanya memiliki margin **`+0.5 V`** terhadap batas operasi `36 V` pada kondisi pulsa uji tersebut — wajib diverifikasi lebih lanjut saat *surge review*.
+3. **Koordinasi Surge Input**: `SMBJ22A` (`V_RWM = 22.0 V`, `V_C(max) = 35.5 V` @ `16.9 A`). `TPS54260DGQ` (`60 V`), `DMP6023LE-13` (`60 V`), dan kapasitor input (`50 V`) memiliki margin besar, sedangkan **`INA226`** (`36 V` op / `40 V` abs max) hanya memiliki margin **`+0.5 V`** terhadap batas operasi `36 V` pada kondisi pulsa uji tersebut — wajib diverifikasi lebih lanjut saat *surge review*.
 4. **Hardware `ALERT` Path (Dominan atas `GPIO5 = HIGH`, dengan Batasnya)**: Pin open-drain `ALERT` pada `INA226` menarik `NODE_TRIP` melalui `BAT54`, lalu pembagi **`4.7 kΩ / 10 kΩ`** menjepit basis `Q3` ke `≤ 0.51 V` (`< V_BE 0.65 V`) meski `GPIO5` tertinggal `HIGH` (`3.3 V`). Namun proteksi ini **bergantung pada berfungsinya `INA226` dan jalur `ALERT`** (bukan proteksi analog independen).
 5. **Batas Sumber Eksternal pada `VOUT`**: Pasangan `Q1 + Q2` *Common-Source* memblokir arus balik saat Output **OFF** atau USB-C dicabut. Saat Output **ON**, kanal MOSFET menghantar dua arah; menghubungkan baterai atau sumber aktif ke `VOUT` **dilarang** (kontrol administratif + label peringatan pada PCB).
 
