@@ -1,0 +1,24 @@
+# KiCad temporary, lock, and backup files
+*-backups/
+*.lck
+*.kicad_prl
+_autosave-*
+fp-info-cache
+*.bak
+*.tmp
+
+# Archives & large binary exports
+*.zip
+*.glb
+
+# Firmware build artifacts
+.pio/
+build/
+.vscode/
+*.elf
+*.bin
+*.uf2
+
+# OS / Editor
+.DS_Store
+Thumbs.db

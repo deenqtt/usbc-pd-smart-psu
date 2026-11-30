@@ -1,0 +1,13 @@
+(kicad_sch (version 20250114) (generator "KiCAD-MCP-Server")
+
+  (uuid 5b6a3990-b36c-4c9d-bc7e-089e78c65fa8)
+
+  (paper "A4")
+
+  (lib_symbols
+  )
+
+  (sheet_instances
+    (path "/" (page "1"))
+  )
+)
