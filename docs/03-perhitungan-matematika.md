@@ -1,127 +1,77 @@
-# 03 — Kalkulasi Elektrikal, Termal, ADC & PCB Math
+# 03 — Kalkulasi Elektrikal, Termal, ADC & PCB Math (Rev-B)
 
-Seluruh perhitungan di bawah menggunakan kondisi terburuk (*worst-case* `VBUS_PD = 4.75 V` dan `20.0 V`, `I_OUT = 3.0 A`) dengan margin *derating* minimal **50%** untuk keandalan jangka panjang.
-
----
-
-## 1. Power Budget Rail `3V3_LOGIC`
-
-| Beban | Arus Rata-Rata | Arus Puncak | Catatan |
-| :--- | :---: | :---: | :--- |
-| `ESP32-C3-MINI-1-N4` | `~45 mA` (CPU aktif, Wi-Fi OFF) | `~350 mA` (jika Wi-Fi/BLE TX aktif) | Default Rev-A Wi-Fi OFF |
-| OLED 0.96" `SSD1306` | `~15–20 mA` | `~25 mA` | Tergantung jumlah piksel menyala |
-| `INA226` + `CH224K` + Pull-up | `~5 mA` | `~10 mA` | `CH224K` disuplai dari `VBUS_PD` via dropper |
-| **Total `3V3_LOGIC`** | **`~70 mA`** | **`~385 mA`** | Rating buck `SY8303AIC` = `3.0 A` (sangat lega) |
-
-- Daya `3V3_LOGIC` rata-rata: $P_{3V3} = 3.327\text{ V} \times 0.07\text{ A} \approx 0.23\text{ W}$ (puncak `~1.28 W`).
-- Arus input buck (`η ≈ 85%`) pada `VBUS = 5 V` hanya `~54 mA` rata-rata (`~300 mA` peak).
+Seluruh perhitungan di bawah menggunakan kondisi terburuk (*worst-case* `VBUS_PD = 4.75 V` dan `20.0 V`, `I_OUT = 3.0 A`, serta `T_J = 85 °C` untuk MOSFET).
 
 ---
 
-## 2. Resistor Dropper `VDD` pada `CH224K`
-`CH224K` memiliki regulator shunt internal `~3.3 V` pada pin `VDD` yang disuplai dari `VBUS_PD` melalui resistor seri `~1 kΩ`.
-- **Kasus terburuk `VBUS_PD = 20 V`**:
-  $$I_{\text{drop}} = \frac{20.0\text{ V} - 3.3\text{ V}}{1000\ \Omega} = 16.7\text{ mA}$$
-  $$P_{\text{total}} = I_{\text{drop}}^2 \times R = (0.0167)^2 \times 1000 = 0.279\text{ W}$$
-- **Mengapa 1× `0603` (`0.1 W`) gagal?** Terbebani `279%` ratingnya dan akan terbakar/putus.
-- **Solusi Final**: **2× `510 Ω` paket `1206` (`0.25 W`) dirangkai seri** ($R_{\text{total}} = 1020\ \Omega$):
-  $$I_{\text{drop}} = \frac{16.7}{1020} = 16.37\text{ mA}, \quad P_{\text{per\_resistor}} = (0.01637)^2 \times 510 = 0.137\text{ W}$$
-  Beban per resistor hanya **55%** dari rating `0.25 W`.
+## 1. Matriks Koordinasi Surge Input (`SMBJ22A` + Seluruh Node `VBUS_PD`)
+
+- **TVS `SMBJ22A`**: $V_{\text{RWM}} = 22.0\text{ V}$ (aman di atas `20 V + 5% = 21.0 V`), $V_{\text{BR}} = 24.4–26.9\text{ V}$, $V_{\text{C(max)}} = \mathbf{35.5\text{ V}}$ @ $I_{\text{PP}} = 16.9\text{ A}$ (`10/1000 µs`).
+
+| Node / Komponen pada `VBUS_PD` | Rating Maksimum | `V_C(max)` TVS | Margin Tegangan | Status |
+| :--- | :---: | :---: | :---: | :--- |
+| Buck **`SCT2632STER`** (`VIN`) | `60.0 V` | `35.5 V` | **`+24.5 V`** | Sangat Aman |
+| P-MOSFET **`DMP6023LE-13`** (`V_DS`) | `60.0 V` (`-60 V`) | `35.5 V` | **`+24.5 V`** | Sangat Aman |
+| Kapasitor Input Buck (`2× 10 µF`) | `50.0 V` | `35.5 V` | **`+14.5 V`** | Aman |
+| Monitor **`INA226`** (`VBUS`, `IN+`, `IN-`) | `40.0 V` (abs max) | `35.5 V` | **`+4.5 V`** | Aman |
+| **`CH224K`** Pin 1 (`VDD` via `1.02 kΩ`) | Shunt internal `~3.3 V` | `35.5 V` | Arus pulsa terbatasi `1.02 kΩ` (`~31 mA`) | Aman |
+| **`CH224K`** Pin 8 (`VBUS`) | `13.5 V` (abs max!) | — | **Dibiarkan NC** (sesuai datasheet) | Aman |
 
 ---
 
-## 3. Koordinasi Surge Input (`SMBJ24A` + `SY8303AIC`)
-- **`SMBJ24A`**:
-  - $V_{\text{RWM}} = 24.0\text{ V}$ (aman di atas `20 V` nominal + toleransi USB-C PD `+5%` = `21.0 V`).
-  - $V_{\text{BR}} \approx 26.7\text{ V}$ (mulai tembus).
-  - $V_{\text{C(max)}} = 38.9\text{ V}$ pada arus pulsa maks $I_{\text{PP}} = 15.4\text{ A}$ (gelombang `10/1000 µs`).
-- **`SY8303AIC`**: Rating input maksimum **`40.0 V`**.
-- **Margin**: $V_{\text{C(max)}} = 38.9\text{ V} < V_{\text{IN(max)}} = 40.0\text{ V}$, dan semua kapasitor input memakai rating **`50 V`**.
+## 2. Power Budget Rail `3V3_LOGIC` & Buck `SCT2632STER`
+- **Beban `3V3_LOGIC`**: `ESP32-C3` (`~45 mA` rata-rata, `~350 mA` peak Wi-Fi) + `OLED` (`~20 mA`) + `INA226`/pull-up (`~5 mA`) = **`~70 mA` rata-rata (`~380 mA` peak)**.
+- **Parameter `SCT2632STER`**: $V_{\text{IN}} = 4.5–60\text{ V}$, $I_{\text{OUT}} = 3.0\text{ A}$, $V_{\text{FB}} = 0.8\text{ V}$, $f_{\text{SW}} = 500\text{ kHz}$ (via `R_FREQ`).
+- **Feedback Divider**: $R_1 = 68\text{ k}\Omega$ (atas), $R_2 = 22\text{ k}\Omega$ (bawah):
+  $$V_{\text{OUT}} = 0.8\text{ V} \times \left(1 + \frac{68\text{ k}\Omega}{22\text{ k}\Omega}\right) = 0.8 \times 4.0909 = \mathbf{3.273\text{ V}}\ (-0.82\%)$$
+  Aman dalam rentang operasi `ESP32-C3` (`3.0–3.6 V`).
+- **Duty Cycle & Ripple Induktor ($L = 10\ \mu\text{H}$)**:
+  - $D_{\max}$ @ `4.75 V` = $\frac{3.273}{4.75} = 68.9\%$; $D_{\min}$ @ `20.0 V` = $16.4\%$.
+  - $\Delta I_L = \frac{3.273 \times (1 - 0.164)}{10\ \mu\text{H} \times 500\text{ kHz}} = 0.547\text{ A}_{\text{pp}}$ → $I_{\text{peak}} = 0.38 + 0.27 = 0.65\text{ A} \ll I_{\text{sat}} \ge 1.5\text{ A}$.
 
 ---
 
-## 4. Buck Converter `3.3 V` (`SY8303AIC`)
-- **Parameter IC**: $V_{\text{FB}} = 0.6\text{ V}$, $f_{\text{SW}} = 500\text{ kHz}$, $I_{\text{OUT(max)}} = 3.0\text{ A}$.
-- **Feedback Divider**: $R_1 = 100\text{ k}\Omega$ (atas), $R_2 = 22\text{ k}\Omega$ (bawah) — keduanya Basic Parts:
-  $$V_{\text{OUT}} = 0.6\text{ V} \times \left(1 + \frac{100\text{ k}\Omega}{22\text{ k}\Omega}\right) = 0.6 \times 5.5455 = 3.327\text{ V}\ (+0.82\%)$$
-- **Duty Cycle**:
-  - Pada $V_{\text{IN(min)}} = 4.75\text{ V}$: $D_{\max} = \frac{3.327}{4.75} = 70.0\%$.
-  - Pada $V_{\text{IN(max)}} = 20.0\text{ V}$: $D_{\min} = \frac{3.327}{20.0} = 16.6\%$.
-- **Ripple Arus Induktor ($L = 10\ \mu\text{H}$)**:
-  $$\Delta I_L = \frac{V_{\text{OUT}} \times (1 - D_{\min})}{L \times f_{\text{SW}}} = \frac{3.327 \times (1 - 0.166)}{10\ \mu\text{H} \times 500\text{ kHz}} = \frac{2.775}{5.0} = 0.555\text{ A}_{\text{pp}}$$
-  Arus puncak induktor pada beban puncak `0.4 A`: $I_{\text{peak}} = 0.4 + \frac{0.555}{2} = 0.68\text{ A} \ll I_{\text{sat}} \ge 1.5\text{ A}$.
-- **Kapasitor Input**: `2× 10 µF / 50 V` (`1206`) dipilih karena pada bias DC `20 V`, kapasitor keramik MLCC `25 V` bisa kehilangan >60% kapasitansi efektifnya, sedangkan rating `50 V` menjaga kapasitansi efektif tetap stabil.
+## 3. Resistor Dropper `VDD` pada `CH224K`
+- Pada `VBUS_PD = 20 V`, `VDD ≈ 3.3 V`, dengan **2× `510 Ω` `1206` (`0.25 W`) seri** ($R_{\text{total}} = 1020\ \Omega$):
+  $$I_{\text{drop}} = \frac{20.0 - 3.3}{1020} = 16.37\text{ mA}, \quad P_{\text{per\_resistor}} = (0.01637)^2 \times 510 = \mathbf{0.137\text{ W}}\ (\text{55\% rating } 0.25\text{ W})$$
 
 ---
 
-## 5. High-Side Shunt (`20 mΩ`) & Kalibrasi `INA226`
-- **Shunt**: $R_{\text{shunt}} = 0.020\ \Omega$ (`20 mΩ`), `1%`, `2512` (`1 W`).
-- **Tegangan Shunt pada `3.0 A`**:
-  $$V_{\text{shunt, 3A}} = 3.0\text{ A} \times 0.020\ \Omega = 60.0\text{ mV}$$
-- **Batas Saturasi ADC (`INA226` Full-Scale = `±81.92 mV`)**:
-  $$I_{\text{ADC\_sat}} = \frac{81.92\text{ mV}}{0.020\ \Omega} = 4.096\text{ A}$$
-  Memberikan ruang `+36.5%` di atas `3.0 A` untuk membaca lonjakan arus *trip* tanpa saturasi.
-- **Resolusi & Register Kalibrasi (`CAL`)**:
-  - `Shunt Voltage LSB` = $2.5\ \mu\text{V}$ → resolusi fisik:
-    $$\Delta I_{\min} = \frac{2.5\ \mu\text{V}}{0.020\ \Omega} = 0.125\text{ mA/LSB}$$
-  - Tetapkan `Current_LSB` = `0.000125 A/bit` (`0.125 mA`):
-    $$\text{CAL} = \left\lfloor \frac{0.00512}{\text{Current\_LSB} \times R_{\text{shunt}}} \right\rfloor = \frac{0.00512}{0.000125 \times 0.020} = 2048\ (\text{0x0800})$$
-  - `Power_LSB` = $25 \times \text{Current\_LSB} = 25 \times 0.125\text{ mA} = 3.125\text{ mW/LSB}$.
-  - `Bus Voltage LSB` = $1.25\text{ mV/LSB}$ (rentang `0–40.96 V`).
-- **Disipasi Daya Shunt (`3.0 A`)**:
-  $$P_{\text{shunt}} = 3.0^2 \times 0.020 = 0.180\text{ W}\quad (\text{18\% dari rating 1 W})$$
+## 4. High-Side Shunt (`20 mΩ`) & Kalibrasi `INA226`
+- **Shunt**: `20 mΩ`, `1%`, `2512` (`1 W`).
+- **Tegangan & Daya pada `3.0 A`**:
+  $$V_{\text{shunt, 3A}} = 3.0 \times 0.020 = 60.0\text{ mV}, \quad P_{\text{shunt}} = 3.0^2 \times 0.020 = 0.180\text{ W}\ (\text{18\% rating } 1\text{ W})$$
+- **Saturasi ADC**: $I_{\text{ADC\_sat}} = \frac{81.92\text{ mV}}{0.020\ \Omega} = \mathbf{4.096\text{ A}}$ (`+36.5%` headroom di atas `3.0 A`).
+- **Kalibrasi**: `Current_LSB = 0.125 mA/bit` → $\text{CAL} = \frac{0.00512}{0.000125 \times 0.020} = \mathbf{2048\ (\text{0x0800})}$; `Power_LSB = 3.125 mW/bit`.
 
 ---
 
-## 6. P-MOSFET `AO4407A` & Gate Clamp Zener
-- **Parameter `AO4407A`**: $V_{\text{DS(max)}} = -30\text{ V}$, $I_D = -12\text{ A}$, $V_{\text{GS(max)}} = \pm 20\text{ V}$, $R_{\text{DS(on)}} \le 17\text{ m}\Omega$ @ $V_{\text{GS}} = -4.5\text{ V}$, $C_{\text{iss}} \approx 2.2\text{ nF}$.
-- **Rugi Konduksi & Suhu pada `3.0 A`**:
-  $$P_{\text{FET}} = 3.0^2 \times 0.017 = 0.153\text{ W}$$
-  $$\Delta T = P_{\text{FET}} \times R_{\theta\text{JA}} = 0.153 \times 75\text{ }^\circ\text{C/W} \approx 11.5\text{ }^\circ\text{C}$$
-- **Rangkaian Gate Driver** ($R_{\text{GS}} = 22\text{ k}\Omega$, $R_{\text{G\_pull}} = 2.2\text{ k}\Omega$, Zener `BZT52C10` = `10 V`, $V_{\text{CE(sat)}} \approx 0.15\text{ V}$):
-  1. **Saat `VBUS_PD = 4.75 V` (Turn-On Minimum)**: Zener `10 V` belum konduksi:
-     $$|V_{\text{GS}}| = (4.75 - 0.15) \times \frac{22\text{ k}\Omega}{22\text{ k}\Omega + 2.2\text{ k}\Omega} = 4.60 \times 0.9091 = 4.18\text{ V}$$
-     MOSFET menyala penuh dengan `R_DS(on)` rendah.
-  2. **Saat `VBUS_PD = 20.0 V` (Clamped oleh Zener `10 V`)**:
-     - Tegangan Gate dijepit di `10.0 V` di bawah Source → **`|V_GS| = 10.0 V`** (50% dari batas `±20 V`).
-     - Arus melalui `R_G_pull`: $I_{\text{pull}} = \frac{20.0 - 10.0 - 0.15}{2200} = 4.48\text{ mA}$.
-     - Daya pada `R_G_pull`: $P_{R\text{pull}} = (4.48\text{ mA})^2 \times 2200 = 44.2\text{ mW}$ (rating `0805` = `125 mW`).
-     - Arus lewat `R_GS`: $I_{\text{GS}} = \frac{10.0}{22000} = 0.45\text{ mA}$ → arus ke Zener: $I_Z = 4.48 - 0.45 = 4.03\text{ mA}$.
-     - Daya Zener: $P_Z = 10.0 \times 4.03\text{ mA} = 40.3\text{ mW}$ (rating `SOD-123` = `500 mW`, hanya 8%).
-  3. **Konstanta Waktu Turn-Off**:
-     $$\tau_{\text{off}} = R_{\text{GS}} \times C_{\text{iss}} = 22\text{ k}\Omega \times 2.2\text{ nF} = 48.4\ \mu\text{s}$$
+## 5. Back-to-Back P-MOSFET (`Q1, Q2 = 2× DMP6023LE-13`) & Gate Clamp
+Topologi **Common-Source** (`VBUS_PD → Drain1 —|>|— COMMON_S —|<|— Drain2 → VOUT`, `Gate1` & `Gate2` digabung ke `Q_GATE`):
+1. **Blokir Arus Balik saat OFF**: Ketika `Q3` (`MMBT3904`) OFF, `R_GS` (`22 kΩ`) menghubungkan `Q_GATE` ke `COMMON_S` (`V_GS = 0 V`). Kedua kanal MOSFET mati dan kedua *body diode* saling berhadapan — memblokir tegangan eksternal dari `VOUT` maupun dari `VBUS_PD`.
+2. **Rugi Konduksi & Derating Suhu (`T_J = 85 °C`, faktor `~1.35×`)**:
+   - Datasheet `DMP6023LE-13`: `R_DS(on) ≤ 35 mΩ` @ `V_GS = -4.5 V`, `≤ 28 mΩ` @ `V_GS = -10 V` (`25 °C`).
+   - Pada kondisi panas (`85 °C`):
+     - Skenario `5 V` (`|V_GS| = 4.18 V`): $R_{\text{DS(on), hot}} \approx 35 \times 1.35 \approx 47\text{ m}\Omega$/FET → $P_{\text{per\_FET}} = 3^2 \times 0.047 = \mathbf{0.423\text{ W}}$ (`0.85 W` total, $\Delta T \approx 27.5\text{ }^\circ\text{C}$ pada SOT-223 dengan `R_θJA ≈ 65 °C/W`).
+     - Skenario `12–20 V` (`|V_GS| = 10.0 V`): $R_{\text{DS(on), hot}} \approx 28 \times 1.35 \approx 38\text{ m}\Omega$/FET → $P_{\text{per\_FET}} = 3^2 \times 0.038 = \mathbf{0.342\text{ W}}$ (`0.68 W` total, $\Delta T \approx 22\text{ }^\circ\text{C}$).
+   - Drop tegangan total pada `3 A`: `~0.23–0.28 V` (masih sangat baik; area tembaga Drain pada PCB akan membantu pendinginan SOT-223).
+3. **Gate Clamp (`R_GS = 22 kΩ`, `R_G_pull = 2.2 kΩ`, Zener `BZT52C10` = `10 V`)**:
+   - Pada `4.75 V`: $|V_{\text{GS}}| = (4.75 - 0.15) \times \frac{22}{24.2} = \mathbf{4.18\text{ V}}$.
+   - Pada `20.0 V`: Zener menjepit `|V_GS| = 10.0 V` (50% dari batas `±20 V`); $I_{\text{pull}} = 4.48\text{ mA}$; $P_{R\text{pull}} = 44.2\text{ mW}$; $P_Z = 40.3\text{ mW}$.
 
 ---
 
-## 7. Hardware Fast-Trip (`INA226 ALERT` → `BAT54` → `MMBT3904`)
-- Saat *overcurrent* terjadi, `INA226` menarik pin open-drain `ALERT` ke `GND` ($V_{\text{OL}} \approx 0.1\text{ V}$).
-- Tegangan basis `MMBT3904` dijepit melalui `BAT54` ($V_F \approx 0.3\text{ V}$):
-  $$V_{\text{Base, trip}} = V_{\text{OL(ALERT)}} + V_{F\text{(BAT54)}} \approx 0.1\text{ V} + 0.3\text{ V} = 0.40\text{ V}$$
-  Karena $0.40\text{ V} < V_{\text{BE(on)}} \approx 0.65\text{ V}$, `MMBT3904` **langsung mati** meskipun `GPIO5` (`LOAD_EN`) masih `HIGH` (`3.3 V`).
-- Arus dari `GPIO5` melalui resistor seri `1 kΩ` ke `ALERT`:
-  $$I_{\text{GPIO5}} = \frac{3.3\text{ V} - 0.40\text{ V}}{1000\ \Omega} = 2.9\text{ mA}$$
-  Aman untuk pin GPIO `ESP32-C3` (batas `40 mA`) dan sink capability `ALERT` `INA226`.
+## 6. Waktu Respons Hardware Fast-Trip Total (Realistis)
+Total waktu pemutusan arus dari saat *short* terjadi hingga MOSFET mati penuh merupakan penjumlahan dari:
+1. **Deteksi `INA226`**: Dengan `VSHCT = 140 µs`, **`VBUSCT = 140 µs`**, `AVG = 1`, mode *Continuous*, satu siklus konversi lengkap = **`280 µs`** (latensi deteksi `140–280 µs` tergantung fase siklus).
+2. **Transisi `ALERT → BAT54 → Q3`**: `Q3` (`MMBT3904`) mati dalam `< 1 µs` saat basis terjepit ke `0.40 V` (`< V_BE 0.65 V`).
+3. **Pengosongan Gate `Q1 + Q2`**: Total kapasitansi input 2× `DMP6023LE` adalah $C_{\text{iss, total}} \approx 2 \times 1.4\text{ nF} = 2.8\text{ nF}$. Dengan `R_GS = 22 kΩ`:
+   $$\tau_{\text{off}} = 22\text{ k}\Omega \times 2.8\text{ nF} = 61.6\ \mu\text{s} \implies t_{\text{cutoff}} \approx 2.5–3\tau \approx \mathbf{150–185\ \mu\text{s}}$$
+- **Total Waktu Hardware Fast-Trip Realistis**: **`~0.35–0.50 ms` (`350–500 µs`)**.
 
 ---
 
-## 8. Energi Pelepasan Output (`C_OUT`) saat Short
-Energi yang tersimpan di kapasitor `VOUT` akan langsung terbuang ke titik *short* pada DUT sebelum e-Fuse bereaksi:
-- Jika `C_OUT = 1.1 µF` (`1 µF + 100 nF`) pada `20 V`:
-  $$E_{\text{fault}} = \frac{1}{2} C V^2 = 0.5 \times 1.1\ \mu\text{F} \times (20)^2 = 0.22\text{ mJ}$$
-- Bandingkan jika memakai `100 µF`: $E = 20\text{ mJ}$ (90× lebih besar, berisiko memercikkan bunga api/merusak jalur tipis PCB DUT). Karena itu `C_OUT` sengaja dijaga minimal.
-
----
-
-## 9. Lebar Trace PCB & Kelvin Sense (IPC-2152)
-- **Jalur Daya (`VBUS_PD`, `VOUT`, `GND` Return)** untuk `3.0 A` pada tembaga luar (`F.Cu`, `1 oz = 35 µm`, kenaikan suhu `ΔT = 15–20 °C`):
-  - Lebar minimum IPC-2152: `~1.3 mm`.
-  - **Aturan Desain Board**: Gunakan trace **`≥ 2.0 mm`** (atau *polygon copper pour* lebar).
-- **Kelvin Connection (`IN+`, `IN-`)**:
-  - Ditarik langsung dari sisi dalam pad `R_SHUNT` (`2512`) menuju pin `IN+` dan `IN-` `INA226` dengan lebar `0.25–0.3 mm` sejajar (*differential pair*) agar jatuh tegangan di trace `3 A` tidak ikut terukur.
-
----
-
-## Checklist Review — File 03
-- [ ] Seluruh komponen memiliki margin derating memadai (terutama dropper `2× 510 Ω 1206` dan kapasitor input `50 V`).
-- [ ] Resolusi `INA226` (`0.125 mA/LSB`, maks `4.096 A`) dan nilai `CAL = 2048` sudah sesuai target.
-- [ ] Tegangan Gate `AO4407A` aman di seluruh rentang `4.75 V – 20 V` (`4.18 V` hingga `10.0 V`).
+## 7. Energi Pelepasan `C_OUT` & Lebar Trace PCB
+- **Energi `C_OUT` (`1.1 µF` @ `20 V`)**: $E = \frac{1}{2} C V^2 = 0.5 \times 1.1\ \mu\text{F} \times 400 = \mathbf{0.22\text{ mJ}}$.
+- **Trace Daya (`3.0 A`, 1 oz Cu)**: Minimal IPC-2152 `~1.3 mm` → desain PCB target **`≥ 2.0 mm`** + *polygon pour* untuk `VBUS_PD`, `COMMON_S`, `VOUT`, dan `GND`.
+- **Kelvin Sense**: Jalur `IN+` dan `IN-` ditarik dari sisi dalam pad `R_SHUNT` (`2512`) langsung ke `INA226`.
