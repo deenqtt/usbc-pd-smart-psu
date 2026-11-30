@@ -22,7 +22,10 @@ Seluruh perhitungan di bawah adalah **analisis awal (analitis)** pada kondisi te
 ## 2. Power Budget Rail `3V3_LOGIC` & Buck `SCT2632STER`
 - **Asumsi Beban `3V3_LOGIC`**: `ESP32-C3` (`~45 mA` rata-rata tanpa radio, puncak `~350 mA` saat Wi-Fi/BLE TX) + `OLED` (`~20 mA`) + `INA226`/pull-up (`~5 mA`) = **`~70 mA` rata-rata / `~380 mA` puncak** *(asumsi desain; perlu decoupling cukup dekat pin modul saat radio aktif)*.
 - **Parameter `SCT2632STER`**: $V_{\text{IN}} = 4.5–60\text{ V}$, $I_{\text{OUT}} = 3.0\text{ A}$, $V_{\text{FB}} = 0.8\text{ V}$, $f_{\text{SW}} = 500\text{ kHz}$ dengan **`R_FREQ = 200 kΩ (1%)`** *(verifikasi terhadap datasheet resmi SCT)*.
-  - *Catatan Input Minimum*: `4.75 V` hanya `0.25 V` di atas batas minimum `4.5 V` — perlu perhatian terhadap drop kabel/konektor saat profil `5 V`.
+- **Analisis Margin Input Minimum 5 V (P1)**:
+  - Batas bawah spesifikasi USB-C PD 5 V adalah `4.75 V` (margin nominal `0.25 V` di atas `V_IN(min) = 4.5 V` `SCT2632STER`).
+  - Pada beban `VOUT = 5 V / 3.0 A`, jika kabel + konektor memiliki resistansi total $R_{\text{kabel}} \approx 0.10–0.15\ \Omega$, drop tegangan mencapai **$0.30–0.45\text{ V}$** sehingga $V_{\text{IN}}$ di pin `SCT2632STER` bisa turun ke **`4.30–4.45 V`** (di bawah `4.5 V`).
+  - *Mitigasi*: Pada beban `3 A`, disarankan kabel USB-C pendek/berkualitas (`≤ 0.08 Ω`), dan uji *dropout / UVLO* buck pada kondisi `5 V / 3 A` menjadi pengujian wajib di prototipe.
 - **Feedback Divider**: $R_1 = 68\text{ k}\Omega$ (atas), $R_2 = 22\text{ k}\Omega$ (bawah):
   $$V_{\text{OUT}} = 0.8\text{ V} \times \left(1 + \frac{68\text{ k}\Omega}{22\text{ k}\Omega}\right) = \mathbf{3.273\text{ V}}\ (-0.82\%)$$
 - **Duty Cycle & Ripple Induktor ($L = 10\ \mu\text{H}$)**:
@@ -59,12 +62,33 @@ Topologi **Common-Source** (`VBUS_PD → Drain1 —|>|— COMMON_S —|<|— Dra
 
 ---
 
-## 6. Estimasi Awal Waktu Hardware Fast-Trip (Belum Tervalidasi)
-Proses pemutusan arus oleh `INA226 ALERT` dipisahkan per tahap:
-1. **Deteksi `INA226` (`SOL`)**: Pada mode *Continuous* dengan `VSHCT = 140 µs`, `VBUSCT = 140 µs`, `AVG = 1`, `INA226` mengevaluasi *Shunt Over-Limit* setelah konversi shunt (`140 µs`); jarak antar-sampel shunt adalah `280 µs` karena diselingi konversi bus.
-2. **Jalur `ALERT → BAT54 → Q3`**: `Q3` mati saat basis terjepit ke `~0.40 V` (`< V_BE 0.65 V`).
-3. **Pengosongan Gate `Q1 + Q2`**: Dengan `C_iss, total ≈ 5.14 nF` (`2 × 2.569 nF`) dan total muatan gate **`Q_g, total ≈ 53 nC`** (`@ 4.5 V`) hingga **`106.2 nC`** (`@ 10 V`) yang dibuang lewat `R_GS = 22 kΩ`: waktu turn-off bergantung pada arus discharge aktual (orde ratusan mikrodetik hingga `~1 ms`).
-- **Status**: Tidak ada angka waktu trip total yang diklaim sebagai jaminan sebelum **diukur dengan osiloskop pada prototipe**.
+## 6. Pembuktian Dominasi Hardware `ALERT` atas `GPIO5 = HIGH` & Estimasi Worst-Case Fast-Trip
+
+### 6.1 Rangkaian Pembagi Basis `Q3` (`GPIO5` vs `INA226 ALERT`)
+Untuk menjamin `ALERT` selalu mengalahkan `GPIO5 = HIGH` bahkan pada kondisi terburuk, basis `Q3` (`MMBT3904`) menggunakan topologi **2-resistor + pull-down**:
+`GPIO5` $\rightarrow$ **`R_BASE1 (4.7 kΩ)`** $\rightarrow$ `NODE_TRIP` (terhubung ke Anoda `BAT54`; Katoda `BAT54` ke `INA226 ALERT`) $\rightarrow$ **`R_BASE2 (4.7 kΩ)`** $\rightarrow$ Basis `Q3`, dengan **`R_PD (10 kΩ)`** dari Basis `Q3` ke `GND`.
+
+1. **Kondisi Normal ON (`GPIO5 = 3.27 V`, `ALERT = Hi-Z`)**:
+   - Arus dari `GPIO5` melewati `4.7 kΩ + 4.7 kΩ = 9.4 kΩ` menuju Basis `Q3` ($V_{\text{BE}} \approx 0.65\text{ V}$):
+     $$I_{\text{GPIO}} = \frac{3.27 - 0.65}{9400} = 0.279\text{ mA}, \quad I_{\text{R\_PD}} = \frac{0.65}{10000} = 0.065\text{ mA}$$
+     $$I_{B\text{(Q3)}} = 0.279 - 0.065 = \mathbf{0.214\text{ mA}}$$
+   - Dengan $h_{\text{FE(min)}} = 100$ (`MMBT3904`), kemampuan sink kolektor = $0.214 \times 100 = \mathbf{21.4\text{ mA}} \gg 4.48\text{ mA}$ yang dibutuhkan gate clamp (**saturasi penuh**).
+2. **Kondisi Hardware Trip (`GPIO5` macet `HIGH = 3.30 V`, `ALERT = LOW`)**:
+   - Arus yang diserap pin `ALERT` `INA226` (dengan $V_{\text{NODE\_TRIP}} \approx 0.45\text{ V}$):
+     $$I_{\text{ALERT}} = \frac{3.30 - 0.45}{4700} \approx \mathbf{0.61\text{ mA}}\ (\text{hanya 20\% dari batas sink 3 mA datasheet INA226})$$
+   - Pada kasus terburuk ($V_{\text{OL, max(INA226)}} = 0.40\text{ V}$ dan $V_{F\text{, max(BAT54)}} = 0.35\text{ V}$):
+     $$V_{\text{NODE\_TRIP(max)}} = 0.40 + 0.35 = 0.75\text{ V}$$
+   - Pembagi `R_BASE2 (4.7 kΩ)` dan `R_PD (10 kΩ)` menjepit tegangan Basis `Q3` ke:
+     $$V_{\text{Base(Q3), max}} = 0.75\text{ V} \times \frac{10\text{ k}\Omega}{4.7\text{ k}\Omega + 10\text{ k}\Omega} = \mathbf{0.51\text{ V}}\ (\text{tipikal } \approx 0.27\text{ V}) < V_{\text{BE(on)}} \approx 0.65\text{ V}$$
+   - **Kesimpulan Analitis**: `Q3` dipastikan **OFF secara hardware** walaupun `GPIO5` tertinggal `HIGH` pada `3.3 V`.
+
+### 6.2 Estimasi Waktu Worst-Case Hardware Fast-Trip (Belum Tervalidasi Osiloskop)
+Skenario terburuk: *overcurrent* terjadi **tepat sesudah** sampel shunt selesai diambil:
+1. **Latensi Deteksi `INA226` (`SOL`, `VSHCT = 140 µs`, `VBUSCT = 140 µs`, `AVG = 1`)**: Harus menunggu 1 konversi bus + 1 konversi shunt berikutnya = **`280 µs` worst-case** (atau `140 µs` jika konversi shunt baru dimulai).
+2. **Respons `ALERT → BAT54 → Q3` OFF**: Orde **`< 5 µs`**.
+3. **Pengosongan Gate `Q1 + Q2` (`2× DMP6023LE-13`, `Q_g, total = 53–106 nC`, `R_GS = 22 kΩ`)**:
+   - Arus discharge rata-rata melalui `22 kΩ` dari `10 V` menuju plateau/threshold (`~2 V`): $I_{\text{dis}} \approx \frac{5\text{ V}}{22\text{ k}\Omega} \approx 0.23\text{ mA}$ (atau lebih kecil saat `4.18 V`), sehingga waktu cutoff berdasarkan muatan gate (`Q_g`) berada di orde **`~450–900 µs`**.
+- **Estimasi Total Worst-Case Analitis**: **`~0.75–1.2 ms`** (*belum merupakan angka terjamin; wajib diukur menggunakan osiloskop pada prototipe*).
 
 ---
 

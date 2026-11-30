@@ -47,8 +47,8 @@ flowchart LR
     CH224K -->|"PG (GPIO4)"| MCU
     BTNS["3x Tombol (GPIO20/21/9)"] --> MCU
 
-    MCU -->|"LOAD_EN 1k (GPIO5)"| NPN["Q3 MMBT3904 + Zener 10V"]
-    INA -->|"ALERT Latch"| BAT54["Schottky BAT54"]
+    MCU -->|"LOAD_EN -> 4.7k (GPIO5)"| NPN["Q3 MMBT3904 (4.7k/10k divider) + Zener 10V"]
+    INA -->|"ALERT Latch"| BAT54["Schottky BAT54 -> NODE_TRIP"]
     BAT54 --> NPN
     INA -->|"IRQ (GPIO10)"| MCU
     NPN -->|"Gate Control"| FET
@@ -58,10 +58,10 @@ flowchart LR
 
 ## 3. Filosofi Safety (*Defense-in-Depth*)
 
-1. **Safe 5 V Boot (`CH224K`)**: Pin `CFG1` di-*pull-up* (`10 kΩ`) ke `CH224K_VDD` (`~3.3 V`) agar saat MCU *reset* (`Hi-Z`), `CH224K` meminta **5 V** (bukan default 20 V saat floating).
-2. **Safe Output OFF saat Boot**: Basis `Q3` (`MMBT3904`) diberi *pull-down* `100 kΩ` ke `GND` agar `Q1 & Q2` tetap **OFF** selama power-up, reset, atau brown-out.
+1. **Safe 5 V Boot (`CH224K`)**: `CH224K_VDD` adalah rail internal *shunt-regulated* **`~3.3 V`** (maks `3.6 V`, aman untuk GPIO `ESP32-C3`). Pin `CFG1` di-*pull-up* (`10 kΩ`) ke `CH224K_VDD (~3.3 V)` agar saat MCU *reset* (`Hi-Z`), `CH224K` meminta **profil PD 5 V** (bukan default 20 V saat floating).
+2. **Safe Output OFF saat Boot**: Basis `Q3` (`MMBT3904`) diberi *pull-down* `10 kΩ` ke `GND` agar `Q1 & Q2` tetap **OFF** selama power-up, reset, atau brown-out.
 3. **Koordinasi Surge Input**: `SMBJ22A` (`V_RWM = 22.0 V`, `V_C(max) = 35.5 V` @ `16.9 A`). `SCT2632STER` (`60 V`), `DMP6023LE-13` (`60 V`), dan kapasitor input (`50 V`) memiliki margin besar, sedangkan **`INA226`** (`36 V` op / `40 V` abs max) hanya memiliki margin **`+0.5 V`** terhadap batas operasi `36 V` pada kondisi pulsa uji tersebut — wajib diverifikasi lebih lanjut saat *surge review*.
-4. **Hardware `ALERT` Path (dengan Batasnya)**: Pin open-drain `ALERT` pada `INA226` menarik basis `Q3` ke bawah `V_BE` melalui `BAT54` tanpa menunggu MCU. Namun proteksi ini **bergantung pada berfungsinya `INA226` dan jalur `ALERT`** (bukan proteksi analog independen).
+4. **Hardware `ALERT` Path (Dominan atas `GPIO5 = HIGH`, dengan Batasnya)**: Pin open-drain `ALERT` pada `INA226` menarik `NODE_TRIP` melalui `BAT54`, lalu pembagi **`4.7 kΩ / 10 kΩ`** menjepit basis `Q3` ke `≤ 0.51 V` (`< V_BE 0.65 V`) meski `GPIO5` tertinggal `HIGH` (`3.3 V`). Namun proteksi ini **bergantung pada berfungsinya `INA226` dan jalur `ALERT`** (bukan proteksi analog independen).
 5. **Batas Sumber Eksternal pada `VOUT`**: Pasangan `Q1 + Q2` *Common-Source* memblokir arus balik saat Output **OFF** atau USB-C dicabut. Saat Output **ON**, kanal MOSFET menghantar dua arah; menghubungkan baterai atau sumber aktif ke `VOUT` **dilarang** (kontrol administratif + label peringatan pada PCB).
 
 ---
@@ -74,8 +74,8 @@ Keterangan status: **Direncanakan** (konsep mitigasi ada), **Terverifikasi anali
 | :--- | :--- | :--- | :--- |
 | **Hard short di `VOUT` pada 20 V** | Trace terbakar, DUT rusak | `INA226` (`SOL`) → `ALERT` → `BAT54` → `Q3` OFF → `Q1/Q2` OFF. Energi kapasitor lokal `C_OUT` (`1.1 µF`) hanya `0.22 mJ`, namun **energi total tetap mencakup sumber PD, cap input, & kabel selama waktu trip** | Belum diverifikasi (uji prototipe) |
 | **MCU *hang/freeze* saat `OUTPUT ON`** | e-Fuse polling gagal memutus | `INA226` `ALERT` ter-*latch* memutus `Q3` tanpa CPU (selama `INA226` & jalur `ALERT` normal) | Belum diverifikasi (uji prototipe) |
-| **Kegagalan `INA226` (hilang daya / rusak / `ALERT` putus)** | `ALERT` tidak memutus `Q3` saat *overcurrent* | Firmware cek I2C saat boot & operasi (set `LOAD_EN = LOW` jika error). **Tidak ada proteksi arus analog independen** di luar `INA226` | Limitasi Desain (Direncanakan) |
-| **MCU *reset* / GPIO *floating* saat colok USB-C** | `CH224K` default 20 V; MOSFET tidak sengaja ON | `CFG1` pull-up `10 kΩ` (5 V); basis `Q3` pull-down `100 kΩ` (OFF) | Terverifikasi analitis |
+| **Kegagalan `INA226` (hilang daya / rusak / `ALERT` putus)** | `ALERT` tidak memutus `Q3` saat *overcurrent* | Firmware cek I2C saat boot & operasi (set `LOAD_EN = LOW` jika error). **Tidak ada proteksi arus analog independen** di luar `INA226` | Limitasi Desain |
+| **MCU *reset* / GPIO *floating* saat colok USB-C** | `CH224K` default 20 V; MOSFET tidak sengaja ON | `CFG1` pull-up `10 kΩ` ke `CH224K_VDD (~3.3 V)` (5 V); basis `Q3` pull-down `10 kΩ` (OFF) | Terverifikasi analitis |
 | **`GPIO9` (`ON/OFF`) ditahan saat power-up/reset** | `ESP32-C3` masuk mode Download/Bootloader | Didokumentasikan sebagai fitur flashing; basis `Q3` tetap `LOW` (Output tetap aman OFF) | Terverifikasi analitis |
 | **Lonjakan tegangan transien / PD transition** | Buck atau MOSFET tembus | `SMBJ22A` (`V_C=35.5 V`) + `SCT2632` (`60 V`) + `DMP6023LE` (`60 V`) + Caps `50 V`; **margin `INA226` (`36 V` op) hanya `+0.5 V`** | Belum diverifikasi (review surge) |
 | **Sumber eksternal di `VOUT` saat Output OFF / USB dicabut** | Arus balik lewat *body diode* ke `VBUS_PD` | **Back-to-Back `Q1+Q2` Common-Source**: *body diode* saling memblokir saat OFF | Direncanakan (cek footprint/orientasi) |

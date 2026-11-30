@@ -31,14 +31,15 @@
 | `D1` | Input TVS Diode | `SMBJ22A` (`22 V`, `V_C=35.5 V`, `600 W`) | SMB (DO-214AA) | *Verify LCSC* | Verify Basic | Dekat port USB-C `J1` |
 | `D2` | Output Flyback Diode | `SS34` (`40 V`, `3 A` Schottky) | SMA | `C8678` | Verify Basic | *Reverse-biased* across `VOUT–GND` |
 | `D3` | Gate Clamp Zener | `BZT52C10` (`10 V`, `500 mW`) | SOD-123 | *Verify LCSC* | Verify Basic | Menjepit `|V_GS|` `Q1/Q2` di `10 V` |
-| `D4` | Fast-Trip Isolation | `BAT54` (`30 V`, `200 mA` Schottky) | SOT-23 | *Verify LCSC* | Verify Basic | Katoda ke `ALERT`, Anoda ke basis `Q3` |
+| `D4` | Fast-Trip Isolation | `BAT54` (`30 V`, `200 mA` Schottky) | SOT-23 | *Verify LCSC* | Verify Basic | Katoda ke `ALERT`, Anoda ke `NODE_TRIP` (antara `R_BASE1` & `R_BASE2`) |
 | `L1` | Buck Inductor | `10 µH` (`I_sat ≥ 1.5 A`, shielded) | `4×4` / `5×5 mm` | *Verify LCSC* | Verify Basic | Cek `I_sat`, `I_rms`, & `DCR` |
 | `R1, R2` | `CH224K` VDD Dropper | `2× 510 Ω` seri (`1.02 kΩ`, `0.25 W`) | `1206` | *Verify LCSC* | Verify Basic | Disipasi `0.137 W`/resistor @ `20 V` |
 | `R_FB1` | Buck Feedback Atas | `68 kΩ` (`1%`) | `0603` | *Verify LCSC* | Verify Basic | `V_OUT = 3.273 V` (`V_FB=0.8 V`) |
 | `R_FB2` | Buck Feedback Bawah | `22 kΩ` (`1%`) | `0603` | *Verify LCSC* | Verify Basic | `V_OUT = 3.273 V` (`V_FB=0.8 V`) |
 | `R_FREQ` | Buck Freq Set (`RT/CLK`) | **`200 kΩ` (`1%`)** → `500 kHz` | `0603` | *Verify LCSC* | Verify Basic | Verifikasi ulang rumus `RT/CLK` di datasheet SCT |
 | `R_GS, R_GP` | Gate Pull-up & Pull | `22 kΩ` (`0603`), `2.2 kΩ` (`0805`) | `0603` / `0805` | *Verify LCSC* | Verify Basic | Antara `COMMON_S`, `Q_GATE`, dan `Q3` |
-| `R_BASE` | Series & Pull-down | `1 kΩ` & `100 kΩ` | `0603` | *Verify LCSC* | Verify Basic | `LOAD_EN` ke basis `Q3` |
+| `R_BASE1, R_BASE2` | Base Divider Driver `Q3` | `2× 4.7 kΩ` seri (`GPIO5 → NODE_TRIP → Base Q3`) | `0603` | *Verify LCSC* | Verify Basic | Menjamin `ALERT` dominan atas `GPIO5 = HIGH` |
+| `R_PD` | Base Pull-down `Q3` | `10 kΩ` (Base `Q3` ke `GND`) | `0603` | *Verify LCSC* | Verify Basic | Safe OFF saat boot + pembagi `4.7k/10k` saat trip |
 | `R_PU` | Pull-up Logic/I2C | `10 kΩ` (CFG1, PG, ALERT, BTN, EN, GPIO2/8), `4.7 kΩ` (I2C) | `0603` | *Verify LCSC* | Verify Basic | Standard Basic passives |
 | `C_IN_BUCK` | Input Buck Caps | `2× 10 µF / 50 V` (`1206`) + `100 nF / 50 V` (`0603`) | `1206` / `0603` | *Verify LCSC* | Verify Basic | Cek kurva DC-bias pada `20 V` |
 | `C_OUT_BUCK` | Output Buck Caps | `2× 22 µF / 16 V` (`0805`) + `100 nF / 16 V` (`0603`) | `0805` / `0603` | *Verify LCSC* | Verify Basic | Cek kapasitansi efektif |

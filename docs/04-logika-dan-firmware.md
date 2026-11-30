@@ -20,14 +20,14 @@
 
 | Pin `ESP32-C3` | Net Name | Arah | Fungsi | Keterangan Hardware |
 | :--- | :--- | :---: | :--- | :--- |
-| `GPIO0` | `PD_CFG1` | Output | Kontrol `CH224K` `CFG1` | Pull-up `10 kΩ` ke `CH224K_VDD` (5 V saat boot) |
+| `GPIO0` | `PD_CFG1` | Output | Kontrol `CH224K` `CFG1` | Pull-up `10 kΩ` ke `CH224K_VDD (~3.3 V)` → paksa **profil 5 V** saat boot |
 | `GPIO1` | `PD_CFG2` | Output | Kontrol `CH224K` `CFG2` | Langsung ke `CH224K` pin 2 |
 | `GPIO3` | `PD_CFG3` | Output | Kontrol `CH224K` `CFG3` | Langsung ke `CH224K` pin 3 |
 | `GPIO4` | `PD_PG` | Input | Status `CH224K` `PG` | Pull-up `10 kΩ` ke `3V3_LOGIC` (Active LOW) |
-| `GPIO5` | `LOAD_EN` | Output | Kontrol `Q3` (`MMBT3904`) | Seri `1 kΩ` ke basis `Q3` + `100 kΩ` pull-down |
+| `GPIO5` | `LOAD_EN` | Output | Kontrol `Q3` (`MMBT3904`) | Ke `NODE_TRIP` via `R_BASE1 (4.7 kΩ)`, lalu `R_BASE2 (4.7 kΩ)` ke basis `Q3` + `R_PD (10 kΩ)` ke `GND` |
 | `GPIO6` | `I2C_SDA` | I/O | Bus I2C Data | Ke `INA226` + `OLED`, pull-up `4.7 kΩ` |
 | `GPIO7` | `I2C_SCL` | Output | Bus I2C Clock | Ke `INA226` + `OLED`, pull-up `4.7 kΩ` |
-| `GPIO10` | `INA_ALERT` | Input (ISR) | Status `INA226` `ALERT` | Pull-up `10 kΩ` + `BAT54` (katoda ke `ALERT`, anoda ke basis `Q3`) |
+| `GPIO10` | `INA_ALERT` | Input (ISR) | Status `INA226` `ALERT` | Pull-up `10 kΩ` ke `3V3_LOGIC` + `BAT54` (katoda ke `ALERT`, anoda ke `NODE_TRIP`) |
 | `GPIO20` | `BTN_VOLT` | Input | Tombol pilih tegangan | Non-strapping (ex-UART0 RX), Active-LOW + `10 kΩ` pull-up |
 | `GPIO21` | `BTN_OCP` | Input | Tombol pilih `OCP LIMIT` | Non-strapping (ex-UART0 TX), Active-LOW + `10 kΩ` pull-up |
 | `GPIO9` | `BTN_ONOFF` | Input | Tombol Output ON/OFF | Strapping `BOOT`: Active-LOW + `10 kΩ` pull-up |
@@ -61,9 +61,13 @@ stateDiagram-v2
    - Saat interrupt `INA_ALERT` aktif, ISR **wajib langsung set `GPIO5` (`LOAD_EN = LOW`)** agar `LOAD_EN` tidak tertinggal `HIGH`.
    - Saat user menekan `ON/OFF` pada `TRIPPED_LATCHED`, firmware **wajib memastikan `LOAD_EN == LOW` terlebih dahulu** sebelum membaca register `0x06` untuk *clear latch* `INA226`.
    - Setelah *clear*, firmware memeriksa bahwa `INA_ALERT == HIGH` (fault sudah hilang), `INA226` merespons I2C, dan `V_BUS` valid — barulah masuk ke `STANDBY_OFF` (**tidak boleh langsung `OUTPUT_ON`**; user harus menekan `ON/OFF` sekali lagi).
-2. **Validasi Tegangan `V_BUS` Ketat (P1-08)**:
-   - Setelah `PD_PG == LOW` (timeout `500 ms`), verifikasi `V_BUS` `INA226` dalam toleransi **±7%** dari profil target (mencakup toleransi PD `±5%` + akurasi sensor), misal `18.6–21.4 V` untuk `20 V`.
-   - Jika gagal/timeout, firmware memaksa `CFG1 = HIGH` (**5 V**), menunggu `V_BUS` terverifikasi di `4.65–5.35 V`, dan tetap di `STANDBY_OFF`.
+2. **Anggaran Error & Validasi Tegangan `V_BUS` (±7% Sementara, Belum Tervalidasi)**:
+   - Sumber error sebelum `LOAD_EN = ON` (kondisi *no-load*, arus buck `~50 mA`):
+     - Toleransi sumber USB-C PD standar: **`±5.0%`**
+     - *Gain error* `INA226` (`±0.1%` max) + *offset* (`±2.5 mV` ≈ `±0.05%` @ 5 V) + drop kabel/konektor saat idle (`~15–30 mV` ≈ `0.3–0.6%` @ 5 V) + noise ADC: **`~0.5–0.8%`**.
+     - Total *worst-case* analitis: **`~5.5–5.8%`** → jendela **`±7%`** dipilih sebagai batas awal pengujian:
+       - `5 V`: `4.65–5.35 V` | `9 V`: `8.37–9.63 V` | `12 V`: `11.16–12.84 V` | `15 V`: `13.95–16.05 V` | `20 V`: `18.60–21.40 V`.
+   - Setelah `PD_PG == LOW` (timeout `500 ms`), jika `V_BUS` berada di luar rentang atau gagal, firmware memaksa `CFG1 = HIGH` (**profil 5 V**), memverifikasi `V_BUS` masuk rentang `4.65–5.35 V`, dan tetap di `STANDBY_OFF` (batas final akan diperketat/dikalibrasi setelah uji prototipe).
 3. **Penanganan Kegagalan Lengkap (P1-15)**:
    - `INA226` gagal init saat boot / I2C NACK saat `OUTPUT_ON` → `LOAD_EN = LOW`, masuk `SENSOR_FAULT` (output terkunci OFF).
    - `ALERT` stuck-LOW saat user meminta `OUTPUT_ON` → tolak perintah ON, tampilkan `ALERT FAULT`.
