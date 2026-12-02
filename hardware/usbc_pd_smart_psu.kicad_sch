@@ -5766,7 +5766,7 @@
 			)
 		)
 	)
-	(global_label "VBUS_SHUNT"
+	(global_label "VOUT"
 		(shape bidirectional)
 		(at 224.79 77.47 180)
 		(effects
@@ -7935,7 +7935,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "0e2d227a-162a-4e98-8759-7de7f5278095")
-		(property "Reference" "R_SHUNT"
+		(property "Reference" "R24"
 			(at 224.79 39.624 90)
 			(effects
 				(font
@@ -7987,7 +7987,7 @@
 		(instances
 			(project "usbc_pd_smart_psu"
 				(path "/5b6a3990-b36c-4c9d-bc7e-089e78c65fa8"
-					(reference "R_SHUNT")
+					(reference "R24")
 					(unit 1)
 				)
 			)
@@ -9300,7 +9300,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical"
 			(at 367.03 157.48 0)
 			(effects
 				(font
@@ -10038,7 +10038,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "10k"
 			(at 291.846 117.348 90)
 			(effects
 				(font
@@ -11454,7 +11454,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "10k"
 			(at 33.02 187.96 0)
 			(effects
 				(font
@@ -11521,7 +11521,7 @@
 				)
 			)
 		)
-		(property "Value" "22k"
+		(property "Value" "10k"
 			(at 298.45 73.66 0)
 			(effects
 				(font
@@ -11598,7 +11598,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:SSOP-10_3.9x4.9mm_P1.00mm"
+		(property "Footprint" "Package_SO:SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm"
 			(at 123.19 29.21 0)
 			(effects
 				(font
@@ -12371,6 +12371,327 @@
 					(reference "C2")
 					(unit 1)
 				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Diode:BZT52Bxx")
+		(at 93.98 186.69 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "49be3bee-ad65-4a8b-a939-f1aa870620f5")
+		(property "Reference" "D6"
+			(at 88.9 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "BZT52C3V6"
+			(at 88.9 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123F"
+			(at 93.98 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://diotec.com/tl_files/diotec/files/pdf/datasheets/bzt52b2v4.pdf"
+			(at 93.98 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "500mW Zener 3.6V clamp for TPS54260 EN (abs max 5V)"
+			(at 93.98 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "a1f6d272-d26f-41f5-a63c-06cf7275ad3d")
+		)
+		(pin "2"
+			(uuid "f1df1265-1ccd-4764-989b-c50051750195")
+		)
+		(instances
+			(project "usbc_pd_smart_psu"
+				(path "/5b6a3990-b36c-4c9d-bc7e-089e78c65fa8"
+					(reference "D6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "BUCK_EN"
+		(shape bidirectional)
+		(at 93.98 182.88 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "45fcc151-6a4e-47cd-a624-9413889ea122")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 93.98 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape bidirectional)
+		(at 93.98 190.5 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "19ad7998-8b7b-469f-bfff-79fbd37186f4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 93.98 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 88.9 54.61 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "cf9d3087-8962-4b45-af40-022a56526d56")
+		(property "Reference" "R25"
+			(at 88.9 52.07 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "5.1k"
+			(at 88.646 50.038 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 88.9 56.388 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 88.9 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "USB-C sink Rd 5.1k on CC"
+			(at 88.9 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "365883ea-ae0c-4b30-bef8-446d6a87a6c9")
+		)
+		(pin "2"
+			(uuid "b9058903-3b53-4870-b250-4f1f8856770d")
+		)
+		(instances
+			(project "usbc_pd_smart_psu"
+				(path "/5b6a3990-b36c-4c9d-bc7e-089e78c65fa8"
+					(reference "R25")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "USB_CC1"
+		(shape bidirectional)
+		(at 85.09 54.61 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "6204352f-486d-4aed-9875-150a96f94301")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 85.09 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape bidirectional)
+		(at 92.71 54.61 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "eb9d700a-5de5-4d79-9fe9-20f4a63958d2")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 92.71 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 88.9 60.96 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "aa2e910e-575f-4066-a79c-06c4b2a1d237")
+		(property "Reference" "R26"
+			(at 88.9 58.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "5.1k"
+			(at 88.646 56.388 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 88.9 62.738 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 88.9 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "USB-C sink Rd 5.1k on CC"
+			(at 88.9 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "3be289ed-0045-4456-aa0c-34ea16f984b0")
+		)
+		(pin "2"
+			(uuid "e8501f12-cb90-4954-a441-52fa8ec1ae76")
+		)
+		(instances
+			(project "usbc_pd_smart_psu"
+				(path "/5b6a3990-b36c-4c9d-bc7e-089e78c65fa8"
+					(reference "R26")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "USB_CC2"
+		(shape bidirectional)
+		(at 85.09 60.96 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f8850377-bd39-405b-8703-6a089eba8774")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 85.09 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape bidirectional)
+		(at 92.71 60.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3706c240-5c9a-417e-88ac-39bb5c0c1009")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 92.71 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 	)

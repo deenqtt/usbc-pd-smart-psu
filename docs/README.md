@@ -14,6 +14,10 @@ Folder ini berisi dokumentasi desain lengkap **Rev-B** (hasil revisi dari review
    - *Truth table* `CH224K`, pemetaan GPIO (`BTN_VOLT/OCP` di `GPIO20/21`, Native USB `GPIO18/19`), urutan *clear-latch* aman (`LOAD_EN = LOW` dulu), tabel lengkap `Alert Limit` `INA226`, dan penanganan fault.
 5. [**review-terbaru-usb-c-pd-mini-smart-power-supply.md**](review-terbaru-usb-c-pd-mini-smart-power-supply.md) & [**review-usb-c-pd-mini-smart-power-supply.md**](review-usb-c-pd-mini-smart-power-supply.md)
    - Catatan review engineering & daftar temuan P0/P1/P2 yang telah ditindaklanjuti.
+6. [**05 — Audit Komprehensif Rev-B (Konsolidasi Temuan)**](05-audit-komprehensif-rev-b.md)
+   - 3 P0, 6 P1, 10 P2, hasil ERC/DRC/BOM/netlist, matriks prioritas, dan urutan perbaikan.
+7. [**06 — Audit Teknis: Datasheet, Math, Logic, Safety & PCB**](06-audit-teknis-datasheet-dan-pcb.md)
+   - **Status temuan terkini**: verifikasi rating ke datasheet resmi (CH224, TPS54260, INA226, DMP6023LE, ESP32-C3-WROOM-02, SMBJ22A), koreksi 3 kesalahan matematika dokumen, 5 temuan logika baru (Vbus salah titik ukur, latency trip & gate drive, margin ALERT vs suhu, CFG2/3, UVLO), pengukuran PCB aktual (ampasitas `COMMON_S` 0.2 mm @3 A, tanpa GND plane `B.Cu`), serta **analisis mekanikal & orientasi OLED/case 3D** (peta keterisian board + 3 opsi mount + koreksi footprint `J2`).
 
 ---
 
