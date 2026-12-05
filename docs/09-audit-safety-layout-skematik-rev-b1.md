@@ -89,7 +89,12 @@ Semua tegangan ≤ 20 V DC (SELV), jadi **tidak ada bahaya sengatan listrik**. R
 | L-2 | Keepout antena diperluas dari x 76.5–85 / y 20–44 menjadi **x 73.2–85 / y 17–47** (tracks, vias, pour dilarang). Terverifikasi **0 titik fill GND** di bawah area antena pada kedua layer. Modul tidak dipindah (memindahkan berarti merutekan ulang 19 pin); antena kini berada di atas FR-4 tanpa tembaga sampai tepi board | ✅ Tertutup (opsi keepout) |
 | SC-2 | `R10` dikembalikan ke **22 kΩ** (skematik + PCB), sesuai analisis gate-drive docs/06 (\|V<sub>GS</sub>\| ≈ 4.5 V @5 V, R<sub>DS(on)</sub> terspesifikasi). Perubahan ke 10 k di `6be3ead` tidak terdokumentasi dan dianggap tidak disengaja | ✅ Tertutup |
 | L-8 | Silk judul → `Rev-B.1` | ✅ Tertutup |
-| L-3, L-4, L-5, S-2…S-8 | Belum dikerjakan | ⏳ |
+| L-3 | Hot loop buck: `D5` diputar 180° sehingga katoda tepat di sebelah `U2.PH`. Switch node kini **100 % `F.Cu`, 0 via**, total ±8.4 mm (0.3 → 0.8 → 1.0 mm), sebelumnya 0.2 mm + 2 via lewat `B.Cu`. `C4` dipindah menempel di pin `VIN` (±2.3 mm, sebelumnya ±5.7 mm trace 0.2 mm) dengan 2 via GND langsung ke plane. Anoda `D5` turun ke plane lewat 2 via | ✅ Tertutup |
+| L-4 | Sense `INA226 Vin+` kini Kelvin: trace 0.25 mm langsung dari sisi bawah pad `R24.1`, lalu via tersendiri dan `B.Cu` ke `U3.10`. Cabang lama yang men-tap jalur arus utama dihapus. `Vin-` sudah ter-tap di pad `R24.2` | ✅ Tertutup |
+| L-5 | Spoke thermal zone GND 0.2 → **0.5 mm** (gap 0.25). Pad power SMD (`J1` GND ×4, `D1.2`, `D2.2`, `D5.2`) dan 6 thermal via EPAD `U2` diset **solid**. Pad THT (`J3.2`, shield `J1`) tetap thermal agar mudah disolder | ✅ Tertutup |
+| DFM JLC | Aturan DRC diperketat ke batas JLC 2 layer (drill ≥ 0.3 mm, via ≥ 0.5 mm, lubang ke lubang ≥ 0.5 mm). Thermal via `U2` 0.2 → 0.3/0.6 mm. Thermal via modul `U4` 12 × 0.2 mm → 6 × 0.3/0.6 mm (grid 1.1 mm). 2 kelompok via `COMMON_S` dirapikan (jarak lubang 0.4 → ≥ 0.5 mm) | ✅ Tertutup |
+| P1-I | Paket manufaktur JLCPCB dibuat: [`manufacturing/`](../manufacturing/README.md) (Gerber zip, BOM, CPL, daftar THT) | ✅ Tertutup |
+| S-2…S-8 | Firmware / opsi hardware lanjutan | ⏳ |
 
 **Gerbang setelah perbaikan:** ERC **0** · DRC **0 error / 0 unconnected / 0 parity** · 1 warning (`ESP32-C3-WROOM-02` lib mismatch, disengaja).
 
