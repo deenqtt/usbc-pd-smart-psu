@@ -1,0 +1,4 @@
+Comment,Designator,Footprint,Catatan
+OLED_I2C,J2,PinSocket_1x04_P2.54mm_Vertical,Socket female 1x4 2.54 (OLED)
+VOUT 5.08mm,J3,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal","Terminal 2P 5.08 mm, >=5 A"
+USB_DEBUG,J4,PinHeader_1x04_P2.54mm_Vertical,"Opsional (debug), header male 1x4"
