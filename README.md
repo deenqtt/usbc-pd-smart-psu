@@ -1,4 +1,4 @@
-# USB-C PD Mini Smart Power Supply + Current Monitor (Rev-B Pra-PCB)
+# USB-C PD Mini Smart Power Supply + Current Monitor (Rev-B.1)
 
 Programmable USB-C Power Delivery power supply mini seukuran kartu nama (**~85 × 54 mm**) berbasis **`CH224K` (PD-Only)** untuk kebutuhan *safe bring-up* dan testing board elektronik.
 
@@ -17,3 +17,6 @@ Programmable USB-C Power Delivery power supply mini seukuran kartu nama (**~85 �
 - `hardware/` — File project KiCad 9 (`usbc_pd_smart_psu.kicad_pro`, schematic, PCB).
 - `firmware/` — Kode firmware MCU (`ESP32-C3`).
 - `manufacturing/` — Output Gerber, Drill, BOM, dan CPL siap cetak.
+
+## Lisensi
+Hardware dan dokumentasi dirilis di bawah **CERN Open Hardware Licence v2 — Strongly Reciprocal (`CERN-OHL-S-2.0`)**. Lihat [LICENSE](LICENSE).

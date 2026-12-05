@@ -45,7 +45,7 @@
 | `R_PU` | Pull-up Logic/I2C | `10 kΩ` (CFG1, PG, ALERT, BTN, EN, GPIO2/8), `4.7 kΩ` (I2C) | `0603` | *Verify LCSC* | Verify Basic | Standard Basic passives |
 | `C_IN_BUCK` | Input Buck Caps | `2× 10 µF / 50 V` (`1206`) + `100 nF / 50 V` (`0603`) | `1206` / `0603` | *Verify LCSC* | Verify Basic | Cek kurva DC-bias pada `20 V` |
 | `C_OUT_BUCK` | Output Buck Caps | `2× 22 µF / 16 V` (`0805`) + `100 nF / 16 V` (`0603`) | `0805` / `0603` | *Verify LCSC* | Verify Basic | Cek kapasitansi efektif |
-| `C_BOOT` | Buck Bootstrap Cap | `100 nF / 16 V` (atau `25 V`) | `0603` | *Verify LCSC* | Verify Basic | Pin `BST` ke `SW` `SCT2632` |
+| `C_BOOT` | Buck Bootstrap Cap | `100 nF / 16 V` (atau `25 V`) | `0603` | *Verify LCSC* | Verify Basic | Pin `BOOT` ke `PH` `TPS54260` |
 | `C_MISC` | Decoupling & Output | `1 µF` (`CH224K_VDD`, `EN`), `100 nF 50 V` + `1 µF 50 V` (`VOUT`) | `0603` / `0805` | *Verify LCSC* | Verify Basic | `C_OUT` lokal `1.1 µF` |
 | `SW1–SW3` | Tactile Buttons | `VOLT`, `OCP`, `ON/OFF` (SMD) | `3×6 mm` / `4×4 mm` | *Verify LCSC* | Verify Basic | Active-LOW |
 | `J2` | Header OLED 0.96" | Header `1×4P 2.54 mm` (THT) | THT | *Hand-solder* | THT | `GND, VCC, SCL, SDA` |
@@ -53,9 +53,9 @@
 | `J4` | Debug / Flash Header | Header `1×4P 2.54 mm` (`3V3, D-, D+, GND`) | THT | *DNP / Hand-solder* | THT | Native USB Serial/JTAG `ESP32-C3` |
 
 ### Hitungan Part Unik Extended (Konsisten)
-Berdasarkan part unik yang dipesan: **6 jenis part Extended** (`CH224K`, `SCT2632STER`, `INA226AIDGSR`, `ESP32-C3-MINI-1-N4`, `DMP6023LE-13`, dan `Shunt 20 mΩ 2512`). Karena `Q1` dan `Q2` memakai `DMP6023LE-13` yang sama, tidak ada tambahan biaya *setup feeder*.
+Berdasarkan part unik yang dipesan: **6 jenis part Extended** (`CH224K`, `TPS54260DGQ`, `INA226AIDGSR`, `ESP32-C3-WROOM-02-N4`, `DMP6023LE-13`, dan `Shunt 20 mΩ 2512`). Karena `Q1` dan `Q2` memakai `DMP6023LE-13` yang sama, tidak ada tambahan biaya *setup feeder*.
 
 ### Checklist Verifikasi Footprint & CAD (Sebelum Phase 3 Selesai)
-- [ ] `CH224K` (`ESSOP-10` + exposed pad), `SCT2632STER` (`ESOP-8` + thermal pad), `INA226` (`VSSOP-10`).
+- [ ] `CH224K` (`ESSOP-10` + exposed pad), `TPS54260DGQ` (`MSOP-10` + PowerPAD), `INA226` (`VSSOP-10`).
 - [ ] `DMP6023LE-13` (`SOT-223` — pastikan pinout `1=Gate, 2/4(Tab)=Drain, 3=Source` sesuai simbol & PCB).
-- [ ] `ESP32-C3-MINI-1-N4` (antena *keep-out*), `USB-C 16P` (posisi pin `CC1/CC2` & shield stakes), `2512` (Kelvin pads).
+- [ ] `ESP32-C3-WROOM-02-N4` (antena *keep-out*), `USB-C 16P` (posisi pin `CC1/CC2` & shield stakes), `2512` (Kelvin pads).

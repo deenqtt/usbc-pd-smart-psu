@@ -1,4 +1,4 @@
-# USB-C PD Mini Smart Power Supply + Current Monitor (Rev-A)
+# USB-C PD Mini Smart Power Supply + Current Monitor (Rev-B.1)
 
 ## 1. Ini Project Apa?
 Project ini adalah **Bench Power Supply Mini Pintar** seukuran kartu nama (**~85 × 54 mm**) yang mengubah **charger HP/laptop USB-C Power Delivery (PD)** biasa menjadi sumber daya laboratorium elektronik yang aman, terukur, dan bisa diatur.
@@ -14,7 +14,7 @@ Alih-alih membeli *bench power supply* besar yang mahal dan berat, cukup colok c
 2. **Alat Ukur Konsumsi Daya Real-Time**:
    - Memantau berapa mA arus yang ditarik rangkaian saat *idle*, saat Wi-Fi aktif, saat *deep sleep*, atau saat menyalakan relay/motor.
 3. **Media Belajar Desain PCB Modern (Murah & Praktis)**:
-   - Melatih skill baru di KiCad: protokol **USB-C Power Delivery (`CH224K`)**, **high-side current sensing (`INA219`/`INA226`)**, **MOSFET load switch**, dan desain **JLCPCB Basic-Part-First** agar biaya cetak + PCBA sangat terjangkau.
+   - Melatih skill baru di KiCad: protokol **USB-C Power Delivery (`CH224K`)**, **high-side current sensing (`INA226`)**, **MOSFET load switch**, dan desain **JLCPCB Basic-Part-First** agar biaya cetak + PCBA sangat terjangkau.
 
 ---
 
@@ -23,11 +23,11 @@ Alih-alih membeli *bench power supply* besar yang mahal dan berat, cukup colok c
 | Fitur | Penjelasan |
 | :--- | :--- |
 | **Pemilih Tegangan USB-C PD** | Meminta tegangan **5 V, 9 V, 12 V, 15 V, atau 20 V** dari charger USB-C PD menggunakan IC `CH224K` yang dikendalikan MCU. |
-| **Monitor Tegangan, Arus, & Daya** | Membaca tegangan output (`V`), arus (`mA` / `A`), dan daya (`W`) secara real-time melalui sensor presisi `INA219` / `INA226`. |
+| **Monitor Tegangan, Arus, & Daya** | Membaca tegangan output (`V`), arus (`mA` / `A`), dan daya (`W`) secara real-time melalui sensor presisi `INA226` (shunt `20 mΩ`). |
 | **e-Fuse (Auto Cut-Off Overcurrent)** | Pengguna bisa mengatur batas arus maksimal (mis. `100 mA`, `250 mA`, `500 mA`, `1 A`, `2 A`, `3 A`). Jika arus melewati batas, P-MOSFET langsung memutus output dan layar memberi peringatan **`TRIP / OVERCURRENT`**. |
 | **Tombol Output ON / OFF** | Output selalu **OFF secara default** saat pertama kali dicolok — baru menyala setelah Anda memilih tegangan/limit dan menekan tombol **ON**. |
 | **Layar OLED 0.96" I2C** | Menampilkan tegangan target, tegangan aktual, arus real-time, daya (Watt), status `ON / OFF / TRIP`, dan batas arus saat ini. |
-| **Proteksi Tambahan** | TVS 24 V di input untuk menahan lonjakan saat perpindahan tegangan PD, serta proteksi dioda/ESD di terminal output. |
+| **Proteksi Tambahan** | TVS `SMBJ22A` (`V_RWM = 22 V`) di input untuk menahan lonjakan saat perpindahan tegangan PD, serta dioda flyback `SS34` di terminal output. Proteksi ESD khusus belum ada (lihat temuan P2-B di [docs/07](07-audit-ulang-pasca-perbaikan.md)). |
 
 ---
 
