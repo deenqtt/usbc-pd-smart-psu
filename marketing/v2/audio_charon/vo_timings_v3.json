@@ -1,0 +1,57 @@
+{
+  "timings": [
+    {
+      "shot": 1,
+      "start": 0.45,
+      "end": 5.558,
+      "dur": 5.108,
+      "tempo": 1.067,
+      "en": "Plug into any USB-C PD port. Instant lab power, right on your desk.",
+      "id": "Colokkan ke port USB-C PD mana saja. Power supply lab instan, langsung di meja kerja Anda."
+    },
+    {
+      "shot": 2,
+      "start": 6.5,
+      "end": 11.62,
+      "dur": 5.12,
+      "tempo": 1.1,
+      "en": "Dial in five to twenty volts. Press once, and bring your prototype to life.",
+      "id": "Atur lima hingga dua puluh volt. Tekan sekali, dan hidupkan prototipe Anda."
+    },
+    {
+      "shot": 3,
+      "start": 12.15,
+      "end": 16.307,
+      "dur": 4.157,
+      "tempo": 1.192,
+      "en": "Hit a fault? The hardware e-fuse cuts power in point-four milliseconds.",
+      "id": "Terjadi short? Hardware e-fuse memutus daya dalam 0,4 milidetik."
+    },
+    {
+      "shot": 4,
+      "start": 17.4,
+      "end": 22.685,
+      "dur": 5.285,
+      "tempo": 1.25,
+      "en": "Every millimeter engineered for the bench. Built to protect, designed to print.",
+      "id": "Setiap milimeter dirancang untuk meja kerja. Aman memproteksi, siap cetak 3D."
+    },
+    {
+      "shot": 5,
+      "start": 23.75,
+      "end": 28.591,
+      "dur": 4.841,
+      "tempo": 1.25,
+      "en": "USB-C PD Smart PSU. Pocket power, done right.",
+      "id": "USB-C PD Smart PSU. Power supply saku, dibuat dengan benar."
+    }
+  ],
+  "metrics": {
+    "lufs": -16.0,
+    "lra": 2.3,
+    "true_peak": -1.5,
+    "sample_peak_dbfs": -1.5,
+    "duration_s": 30.0,
+    "samples": 1440000
+  }
+}

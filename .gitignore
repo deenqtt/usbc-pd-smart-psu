@@ -13,6 +13,26 @@ fp-info-cache
 *.zip
 *.glb
 
+# Marketing video, Blender scenes, audio & intermediate QA frames
+*.mp4
+*.blend
+*.blend1
+*.wav
+*.mp3
+marketing/v2/lookdev/
+marketing/v2/qa_stage_b/
+marketing/v2/qa_final/
+marketing/v2/qa_v3_final/
+marketing/v2/auditions/
+marketing/v2/fonts/
+marketing/v2/overlays_preview/
+marketing/v2/renders/qa_contact_sheet_1080p.png
+marketing/renders/previews/
+marketing/renders/final_contact_sheet.png
+mechanical/case/*_upright.stl
+__pycache__/
+*.pyc
+
 # Firmware build artifacts
 .pio/
 build/
