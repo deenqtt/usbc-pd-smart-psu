@@ -1,12 +1,12 @@
-G04 #@! TF.GenerationSoftware,KiCad,Pcbnew,9.0.9-9.0.9~ubuntu24.04.1*
-G04 #@! TF.CreationDate,2026-12-05T23:34:20+07:00*
-G04 #@! TF.ProjectId,usbc_pd_smart_psu,75736263-5f70-4645-9f73-6d6172745f70,Rev-B.1*
-G04 #@! TF.SameCoordinates,Original*
-G04 #@! TF.FileFunction,Soldermask,Bot*
-G04 #@! TF.FilePolarity,Negative*
+%TF.GenerationSoftware,KiCad,Pcbnew,9.0.9-9.0.9~ubuntu24.04.1*%
+%TF.CreationDate,2026-12-17T09:55:53+07:00*%
+%TF.ProjectId,usbc_pd_smart_psu,75736263-5f70-4645-9f73-6d6172745f70,Rev-B.2*%
+%TF.SameCoordinates,Original*%
+%TF.FileFunction,Soldermask,Bot*%
+%TF.FilePolarity,Negative*%
 %FSLAX46Y46*%
 G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
-G04 Created by KiCad (PCBNEW 9.0.9-9.0.9~ubuntu24.04.1) date 2026-12-05 23:34:20*
+G04 Created by KiCad (PCBNEW 9.0.9-9.0.9~ubuntu24.04.1) date 2026-12-17 09:55:53*
 %MOMM*%
 %LPD*%
 G01*
@@ -39,10 +39,13 @@ G04 Aperture macros list end*
 %ADD17C,1.700000*%
 G04 APERTURE END LIST*
 D10*
+%TO.C,J3*%
 X69000000Y-5700000D03*
 D11*
 X63920000Y-5700000D03*
+%TD*%
 D12*
+%TO.C,J1*%
 X7100000Y-24110000D03*
 X7100000Y-29890000D03*
 D13*
@@ -53,22 +56,35 @@ D13*
 X7630000Y-31320000D03*
 D14*
 X3450000Y-31320000D03*
+%TD*%
 D15*
+%TO.C,MH2*%
 X81000000Y-4000000D03*
+%TD*%
 D16*
+%TO.C,J4*%
 X5000000Y-37000000D03*
 D17*
 X5000000Y-39540000D03*
 X5000000Y-42080000D03*
 X5000000Y-44620000D03*
+%TD*%
 D15*
+%TO.C,MH3*%
 X4000000Y-50000000D03*
+%TD*%
+%TO.C,MH1*%
 X4000000Y-4000000D03*
+%TD*%
+%TO.C,MH4*%
 X81000000Y-50000000D03*
+%TD*%
 D16*
+%TO.C,J2*%
 X16500000Y-49500000D03*
 D17*
 X19040000Y-49500000D03*
 X21580000Y-49500000D03*
 X24120000Y-49500000D03*
+%TD*%
 M02*

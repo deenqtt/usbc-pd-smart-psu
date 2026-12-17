@@ -5,13 +5,13 @@
       "Application": "Pcbnew",
       "Version": "9.0.9-9.0.9~ubuntu24.04.1"
     },
-    "CreationDate": "2026-12-05T23:34:20+07:00"
+    "CreationDate": "2026-12-17T09:55:53+07:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "usbc_pd_smart_psu",
       "GUID": "75736263-5f70-4645-9f73-6d6172745f70",
-      "Revision": "Rev-B.1"
+      "Revision": "Rev-B.2"
     },
     "Size": {
       "X": 85.15,
