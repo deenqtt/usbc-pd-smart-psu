@@ -6,15 +6,151 @@
 	(paper "A3")
 	(title_block
 		(title "USB-C PD Mini Smart Power Supply + Current Monitor")
-		(date "2026-12-04")
-		(rev "Rev-B.1")
+		(date "2026-12-17")
+		(rev "Rev-B.2")
 		(company "Deden / Antigravity Engineering")
-		(comment 1 "Input: USB-C PD-Only (5/9/12/15/20V, max 3A) via CH224K")
-		(comment 2 "Buck: TPS54260DGQ (3.5-60V -> 3.27V) | Monitor: INA226 (20mR)")
-		(comment 3 "e-Fuse: Back-to-Back 2x DMP6023LE-13 (-60V) + BAT54J Hardware Trip")
-		(comment 4 "MCU: ESP32-C3-WROOM-02-N4 | PCB Target: 85 x 54 mm (2-Layer)")
+		(comment 1 "Input: USB-C PD-Only (5/9/12/15/20V, max 3A) via CH224A + 5A Fuse F1")
+		(comment 2 "Buck: TPS54260DGQ (3.5-60V -> 3.27V) | Monitor: INA226 (20mR + 10R RC)")
+		(comment 3 "e-Fuse: Back-to-Back 2x HT06P460S (-60V) + BAT54J Hardware Trip")
+		(comment 4 "MCU: ESP32-C3-WROOM-02-N4 + Pre-Switch VBUS_PD ADC | 85 x 54 mm")
 	)
 	(lib_symbols
+		(symbol "Device:Fuse"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "F"
+				(at 2.032 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Fuse"
+				(at -1.905 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Fuse"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "fuse"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "*Fuse*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "Fuse_0_1"
+				(rectangle
+					(start -0.762 -2.54)
+					(end 0.762 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Fuse_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector:Conn_01x02_Pin"
 			(pin_names
 				(offset 1.016)
@@ -4333,10 +4469,7 @@
 		(at 124.46 203.2)
 		(uuid "8e38c8fc-37f9-4328-abbf-e5c7e07d2ec6")
 	)
-	(no_connect
-		(at 123.19 43.18)
-		(uuid "8fc83677-7127-4502-9494-fd4d81c58271")
-	)
+	
 	(no_connect
 		(at 50.8 69.85)
 		(uuid "b43e8406-dfbb-491e-b880-b8e3dfa787f9")
@@ -4413,7 +4546,7 @@
 			)
 		)
 	)
-	(global_label "CH224K_VDD"
+	(global_label "CH224_VHV"
 		(shape bidirectional)
 		(at 104.14 93.98 90)
 		(effects
@@ -4533,7 +4666,7 @@
 			)
 		)
 	)
-	(global_label "VBUS_PD"
+	(global_label "INA_INP"
 		(shape bidirectional)
 		(at 224.79 87.63 180)
 		(effects
@@ -4873,26 +5006,7 @@
 			)
 		)
 	)
-	(global_label "3V3_LOGIC"
-		(shape bidirectional)
-		(at 250.19 184.15 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "2e86d383-3ffb-4556-bd07-dadecf052527")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 250.19 184.15 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-	)
+	
 	(global_label "COMMON_S"
 		(shape bidirectional)
 		(at 265.43 46.99 180)
@@ -4993,7 +5107,7 @@
 			)
 		)
 	)
-	(global_label "CH224K_VDD"
+	(global_label "CH224_VHV"
 		(shape bidirectional)
 		(at 91.44 88.9 270)
 		(effects
@@ -5113,7 +5227,7 @@
 			)
 		)
 	)
-	(global_label "VBUS_PD"
+	(global_label "VBUS_IN"
 		(shape bidirectional)
 		(at 50.8 49.53 0)
 		(effects
@@ -5513,7 +5627,7 @@
 			)
 		)
 	)
-	(global_label "PD_CFG1"
+	(global_label "VBUS_ADC"
 		(shape bidirectional)
 		(at 279.4 175.26 180)
 		(effects
@@ -6077,7 +6191,7 @@
 			)
 		)
 	)
-	(global_label "CH224K_VDD"
+	(global_label "CH224_VHV"
 		(shape bidirectional)
 		(at 76.2 257.81 180)
 		(effects
@@ -6337,26 +6451,7 @@
 			)
 		)
 	)
-	(global_label "STRAP_IO8"
-		(shape bidirectional)
-		(at 250.19 191.77 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "972e53b2-9935-4fcb-bd80-8c0a8fd8ba38")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 250.19 191.77 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-	)
+	
 	(global_label "Q_GATE"
 		(shape bidirectional)
 		(at 294.64 76.2 270)
@@ -6617,7 +6712,7 @@
 			)
 		)
 	)
-	(global_label "CH224K_VDD"
+	(global_label "3V3_LOGIC"
 		(shape bidirectional)
 		(at 175.26 44.45 90)
 		(effects
@@ -6797,7 +6892,7 @@
 			)
 		)
 	)
-	(global_label "VBUS_SHUNT"
+	(global_label "INA_INN"
 		(shape bidirectional)
 		(at 224.79 90.17 180)
 		(effects
@@ -7477,7 +7572,7 @@
 			)
 		)
 	)
-	(global_label "STRAP_IO8"
+	(global_label "PD_CFG1"
 		(shape bidirectional)
 		(at 279.4 195.58 180)
 		(effects
@@ -7597,7 +7692,7 @@
 			)
 		)
 	)
-	(global_label "CH224K_VDD"
+	(global_label "CH224_VHV"
 		(shape bidirectional)
 		(at 125.73 43.18 0)
 		(effects
@@ -7895,7 +7990,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "DMP6023LE-13"
+		(property "Value" "HT06P460S"
 			(at 262.89 30.48 0)
 			(effects
 				(font
@@ -9439,73 +9534,7 @@
 			)
 		)
 	)
-	(symbol
-		(lib_id "Device:R")
-		(at 250.19 187.96 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "51fbc276-9ac8-4fc4-8e06-ed8c99a21471")
-		(property "Reference" "R17"
-			(at 254 187.96 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "10k"
-			(at 254 189.23 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 248.412 187.96 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 250.19 187.96 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 250.19 187.96 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "418fec37-85a6-485b-8b39-8226f0d5f1b3")
-		)
-		(pin "2"
-			(uuid "c003e0f5-eb37-4d4b-9fc9-6f34366e5481")
-		)
-		(instances
-			(project "usbc_pd_smart_psu"
-				(path "/5b6a3990-b36c-4c9d-bc7e-089e78c65fa8"
-					(reference "R17")
-					(unit 1)
-				)
-			)
-		)
-	)
+	
 	(symbol
 		(lib_id "Device:C")
 		(at 245.11 163.83 0)
@@ -9993,7 +10022,7 @@
 				)
 			)
 		)
-		(property "Value" "510R"
+		(property "Value" "10R"
 			(at 68.58 83.82 0)
 			(effects
 				(font
@@ -10601,7 +10630,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "3.3nF"
+		(property "Value" "4.7nF"
 			(at 115.824 161.544 0)
 			(effects
 				(font
@@ -11243,7 +11272,7 @@
 				)
 			)
 		)
-		(property "Value" "510R"
+		(property "Value" "10R"
 			(at 89.408 84.074 0)
 			(effects
 				(font
@@ -11311,7 +11340,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "DMP6023LE-13"
+		(property "Value" "HT06P460S"
 			(at 294.64 29.972 0)
 			(effects
 				(font
@@ -11680,7 +11709,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "CH224K"
+		(property "Value" "CH224A"
 			(at 122.936 36.576 0)
 			(effects
 				(font
@@ -12073,7 +12102,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "1uF 50V"
 			(at 107.95 99.314 0)
 			(effects
 				(font
@@ -12277,7 +12306,7 @@
 				)
 			)
 		)
-		(property "Value" "15k"
+		(property "Value" "10k"
 			(at 26.67 222.25 0)
 			(effects
 				(font
@@ -12577,9 +12606,9 @@
 		(at 88.9 54.61 90)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "cf9d3087-8962-4b45-af40-022a56526d56")
 		(property "Reference" "R25"
 			(at 88.9 52.07 90)
@@ -12589,7 +12618,7 @@
 				)
 			)
 		)
-		(property "Value" "5.1k"
+		(property "Value" "5.1k (DNP)"
 			(at 88.646 50.038 90)
 			(effects
 				(font
@@ -12684,9 +12713,9 @@
 		(at 88.9 60.96 90)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "aa2e910e-575f-4066-a79c-06c4b2a1d237")
 		(property "Reference" "R26"
 			(at 88.9 58.42 90)
@@ -12696,7 +12725,7 @@
 				)
 			)
 		)
-		(property "Value" "5.1k"
+		(property "Value" "5.1k (DNP)"
 			(at 88.646 56.388 90)
 			(effects
 				(font
@@ -13298,6 +13327,482 @@
 		(uuid "75ead98b-ffbd-4fcb-9ba4-6e8a4cdb3476")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 213.36 269.24 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "CH224_VHV"
+		(shape bidirectional)
+		(at 123.19 43.18 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "6d608827-e70b-4329-af51-7af95fcf1df1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 123.19 43.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 66.04 34.29 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c15d0ee6-892a-4a7d-933c-ec36161b7cc6")
+		(property "Reference" "F1"
+			(at 66.04 31.75 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "5A 63V"
+			(at 66.04 36.83 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+			(at 66.04 34.29 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 66.04 34.29 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "8e2cf938-3180-4fae-a399-3f625a1512ec"))
+		(pin "2" (uuid "796a965b-5f32-4f2b-b983-a421226a6ac4"))
+		(instances
+			(project "usbc_pd_smart_psu"
+				(path "/5b6a3990-b36c-4c9d-bc7e-089e78c65fa8"
+					(reference "F1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "VBUS_IN"
+		(shape bidirectional)
+		(at 62.23 34.29 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "819373e5-f8ca-48f4-8c85-0496a90982ef")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 62.23 34.29 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "VBUS_PD"
+		(shape bidirectional)
+		(at 69.85 34.29 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "963715f4-aa23-4030-9945-bfbdbc3e31c1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 69.85 34.29 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 196.85 83.82 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5185dc6f-7626-4d40-80d8-b41d9ca0047c")
+		(property "Reference" "R29"
+			(at 196.85 81.27999999999999 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "10R"
+			(at 196.85 86.36 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 196.85 83.82 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 196.85 83.82 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "7c498900-139e-491d-ad86-14dd07432c39"))
+		(pin "2" (uuid "1babfba0-12c6-4c53-a7ba-cb378afb416c"))
+		(instances
+			(project "usbc_pd_smart_psu"
+				(path "/5b6a3990-b36c-4c9d-bc7e-089e78c65fa8"
+					(reference "R29")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "VBUS_PD"
+		(shape bidirectional)
+		(at 193.04 83.82 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e1440a0f-b220-45e1-a945-8a2c3111fa6d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 193.04 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "INA_INP"
+		(shape bidirectional)
+		(at 200.66 83.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "38f27cf3-a9a2-4c8f-9a2a-67f527a3086a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 200.66 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 196.85 92.71 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1dafb429-001e-4e46-adfd-9a6477cd045d")
+		(property "Reference" "R30"
+			(at 196.85 90.16999999999999 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "10R"
+			(at 196.85 95.25 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 196.85 92.71 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 196.85 92.71 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "797b4336-49aa-4b4e-beef-43517ef3cfcc"))
+		(pin "2" (uuid "7770408a-51f1-4684-a814-801bd36a6bf0"))
+		(instances
+			(project "usbc_pd_smart_psu"
+				(path "/5b6a3990-b36c-4c9d-bc7e-089e78c65fa8"
+					(reference "R30")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "VBUS_SHUNT"
+		(shape bidirectional)
+		(at 193.04 92.71 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "05fdf7b3-55a4-46a3-bfc8-d93976a4fdef")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 193.04 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "INA_INN"
+		(shape bidirectional)
+		(at 200.66 92.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "78ec883f-cf34-4e74-ac9a-0a1b4b1f1790")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 200.66 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 260.35 246.38 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8c431771-f847-4eed-98e9-83aeb2a7c27a")
+		(property "Reference" "R27"
+			(at 262.89000000000004 245.10999999999999 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "100k 1%"
+			(at 262.89000000000004 247.65 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 260.35 246.38 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 260.35 246.38 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "59430a60-038c-4705-b884-546d2669211a"))
+		(pin "2" (uuid "9c68a938-3182-4ae5-9f93-aa6ec2e33e79"))
+		(instances
+			(project "usbc_pd_smart_psu"
+				(path "/5b6a3990-b36c-4c9d-bc7e-089e78c65fa8"
+					(reference "R27")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "VBUS_PD"
+		(shape bidirectional)
+		(at 260.35 242.57 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "39011dbc-1a32-4dba-b84f-9d82ef5bd4a3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 260.35 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "VBUS_ADC"
+		(shape bidirectional)
+		(at 260.35 250.19 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "340184eb-cf09-401f-aa84-f42c19ed0bf2")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 260.35 250.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 274.32 246.38 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4fe16d2c-dd4c-45d3-b7bd-3eebd5e4ef3c")
+		(property "Reference" "R28"
+			(at 276.86 245.10999999999999 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "10k 1%"
+			(at 276.86 247.65 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 274.32 246.38 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 274.32 246.38 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "1cb26fbe-3369-44a5-b7a7-48e95ac8b74b"))
+		(pin "2" (uuid "06fc89a8-f4f5-44cc-8690-6b7a8fdd0462"))
+		(instances
+			(project "usbc_pd_smart_psu"
+				(path "/5b6a3990-b36c-4c9d-bc7e-089e78c65fa8"
+					(reference "R28")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "VBUS_ADC"
+		(shape bidirectional)
+		(at 274.32 242.57 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "aaa6224d-a32a-4fe1-9ba0-ba2f64e72c25")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 274.32 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape bidirectional)
+		(at 274.32 250.19 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e9f96f72-a8b3-4386-83f4-c2efcf553d32")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 274.32 250.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 288.29 246.38 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ddad4336-c4ac-46e3-9793-c4bb075d66ef")
+		(property "Reference" "C18"
+			(at 290.83000000000004 245.10999999999999 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "100nF 50V"
+			(at 290.83000000000004 247.65 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 288.29 246.38 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 288.29 246.38 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "9e724c87-f247-46c7-9528-c9f08bdd897a"))
+		(pin "2" (uuid "82981b2f-90e4-499b-82f3-b7e70002e1c2"))
+		(instances
+			(project "usbc_pd_smart_psu"
+				(path "/5b6a3990-b36c-4c9d-bc7e-089e78c65fa8"
+					(reference "C18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "VBUS_ADC"
+		(shape bidirectional)
+		(at 288.29 242.57 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "8b85d473-eadc-45f8-a300-1ae87e2cc159")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 288.29 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape bidirectional)
+		(at 288.29 250.19 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "77408341-ba89-443f-84bd-e9484a1d7160")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 288.29 250.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
